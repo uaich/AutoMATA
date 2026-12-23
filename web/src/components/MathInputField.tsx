@@ -1,7 +1,20 @@
 "use client";
 
-import { MathfieldElement } from "mathlive";
+import "mathlive";
+import type { MathfieldElement } from "mathlive";
 import { useEffect, useRef, type MutableRefObject } from "react";
+
+type MathfieldElementCtor = typeof MathfieldElement;
+
+function getMathfieldConstructor(): MathfieldElementCtor | undefined {
+  if (typeof window === "undefined") return undefined;
+  const registered = window.customElements?.get("math-field") as
+    | MathfieldElementCtor
+    | undefined;
+  if (registered) return registered;
+  return (globalThis as { MathfieldElement?: MathfieldElementCtor })
+    .MathfieldElement;
+}
 
 export interface MathInputHandle {
   insertLatex: (snippet: string) => void;
@@ -40,10 +53,12 @@ export default function MathInputField({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    MathfieldElement.fontsDirectory = null;
-    MathfieldElement.soundsDirectory = null;
+    const MathfieldCtor = getMathfieldConstructor();
+    if (!MathfieldCtor) return;
+    MathfieldCtor.fontsDirectory = null;
+    MathfieldCtor.soundsDirectory = null;
 
-    const mf = new MathfieldElement();
+    const mf = new MathfieldCtor();
     mf.className = "automata-mathfield";
     mf.mathVirtualKeyboardPolicy = "manual";
     mf.smartSuperscript = true;
