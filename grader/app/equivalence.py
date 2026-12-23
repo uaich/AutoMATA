@@ -49,3 +49,35 @@ def _candidate_points(symbols: list[sp.Symbol], seed: int = 261) -> list[dict[sp
         low, high = (-4.5, 4.5) if idx < half else (0.5, 4.5)
         points.append({sym: rng.uniform(low, high) for sym in symbols})
     return points
+
+
+def _close(a: float, b: float) -> bool:
+    return abs(a - b) <= NUMERIC_TOLERANCE * max(1.0, abs(a), abs(b))
+
+
+def _numeric_expressions_equal(student: sp.Expr, expected: sp.Expr) -> bool:
+    """Compare two expressions numerically across random domain-valid points."""
+    symbols = sorted(student.free_symbols | expected.free_symbols, key=lambda s: s.name)
+    if not symbols:
+        s_val, e_val = _eval_real(student, {}), _eval_real(expected, {})
+        return s_val is not None and e_val is not None and _close(s_val, e_val)
+
+    valid = 0
+    for pt in _candidate_points(symbols):
+        s_val, e_val = _eval_real(student, pt), _eval_real(expected, pt)
+        if s_val is None or e_val is None:
+            continue
+        if not _close(s_val, e_val):
+            return False
+        valid += 1
+        if valid >= MIN_VALID_SAMPLES:
+            return True
+    return False
+
+
+def expressions_equivalent(student: sp.Expr, expected: sp.Expr) -> bool:
+    """Return True if student and expected expressions are mathematically equivalent."""
+    simplified = _safe_simplify(student - expected)
+    if simplified == 0:
+        return True
+    return _numeric_expressions_equal(student, expected)
