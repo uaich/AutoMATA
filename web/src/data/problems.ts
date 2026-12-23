@@ -38,4 +38,59 @@ export const PROBLEMS: Problem[] = [
       String.raw`\nabla f(2, 3, 1) = \langle 16,\; 3,\; -12 \rangle`,
     ],
   },
+  {
+    id: "ma261-03-tangent-plane",
+    title: "Tangent Plane to an Implicit Surface",
+    topic: "Tangent Planes & Linear Approximation",
+    promptLatex: String.raw`\begin{aligned}
+&\text{Find an equation of the tangent plane to the surface} \\[0.35em]
+&x^2 - 2y^2 + 3z^2 + 2xz = 9 \quad \text{at the point } P(2, 1, 1).
+\end{aligned}`,
+    expectedLatex: String.raw`3x - 2y + 5z = 9`,
+    answerType: "equation",
+    hint: "Treat the surface as a level surface F(x, y, z) = 9. The gradient ∇F(2, 1, 1) is normal to the tangent plane at P(2, 1, 1).",
+    solutionStepsLatex: [
+      String.raw`\text{Let } F(x, y, z) = x^2 - 2y^2 + 3z^2 + 2xz. \quad \text{Check: } F(2, 1, 1) = 4 - 2 + 3 + 4 = 9`,
+      String.raw`\nabla F(x, y, z) = \langle 2x + 2z,\; -4y,\; 6z + 2x \rangle`,
+      String.raw`\mathbf{n} = \nabla F(2, 1, 1) = \langle 6,\; -4,\; 10 \rangle`,
+      String.raw`6(x - 2) - 4(y - 1) + 10(z - 1) = 0 \implies 6x - 4y + 10z = 18`,
+      String.raw`\text{Dividing by } 2: \quad 3x - 2y + 5z = 9`,
+    ],
+  },
+  {
+    id: "ma261-04-double-integral",
+    title: "Double Integral via Order Reversal",
+    topic: "Double Integrals over General Regions",
+    promptLatex: String.raw`\begin{aligned}
+&\text{Evaluate the iterated integral by reversing the order of integration:} \\[0.45em]
+&\int_{0}^{4} \int_{\sqrt{y}}^{2} e^{x^3}\,dx\,dy
+\end{aligned}`,
+    expectedLatex: String.raw`\frac{e^8 - 1}{3}`,
+    answerType: "expression",
+    hint: "Sketch the region bounded by x = √y, x = 2, and y = 0. Rewrite it as a Type I region with 0 ≤ x ≤ 2 and 0 ≤ y ≤ x².",
+    solutionStepsLatex: [
+      String.raw`D = \{(x, y) : 0 \le y \le 4,\; \sqrt{y} \le x \le 2\} = \{(x, y) : 0 \le x \le 2,\; 0 \le y \le x^2\}`,
+      String.raw`\int_{0}^{4} \int_{\sqrt{y}}^{2} e^{x^3}\,dx\,dy = \int_{0}^{2} \int_{0}^{x^2} e^{x^3}\,dy\,dx`,
+      String.raw`= \int_{0}^{2} x^2 e^{x^3}\,dx \quad \text{with } u = x^3,\; du = 3x^2\,dx`,
+      String.raw`= \left[\dfrac{1}{3}e^{x^3}\right]_{0}^{2} = \dfrac{e^8 - 1}{3}`,
+    ],
+  },
+  {
+    id: "ma261-05-directional-derivative",
+    title: "Directional Derivative (Non-Unit Vector)",
+    topic: "Directional Derivatives & Gradients",
+    promptLatex: String.raw`\begin{aligned}
+&\text{Find the directional derivative of } f(x, y, z) = x^2 e^{y - z} + 2yz^2 \\[0.35em]
+&\text{at } P(1, 2, 2) \text{ in the direction of } \mathbf{v} = \langle 2, -1, 1 \rangle.
+\end{aligned}`,
+    expectedLatex: String.raw`\frac{5\sqrt{6}}{3}`,
+    answerType: "expression",
+    hint: "First normalize v into a unit vector u = v / ||v||, then compute D_u f(1, 2, 2) = ∇f(1, 2, 2) · u.",
+    solutionStepsLatex: [
+      String.raw`\nabla f(x, y, z) = \langle 2x\,e^{y - z},\; x^2 e^{y - z} + 2z^2,\; -x^2 e^{y - z} + 4yz \rangle`,
+      String.raw`\nabla f(1, 2, 2) = \langle 2e^0,\; e^0 + 8,\; -e^0 + 16 \rangle = \langle 2,\; 9,\; 15 \rangle`,
+      String.raw`\|\mathbf{v}\| = \sqrt{2^2 + (-1)^2 + 1^2} = \sqrt{6} \implies \mathbf{u} = \dfrac{1}{\sqrt{6}}\langle 2,\; -1,\; 1 \rangle`,
+      String.raw`D_{\mathbf{u}} f(1, 2, 2) = \nabla f(1, 2, 2)\cdot \mathbf{u} = \dfrac{2(2) + 9(-1) + 15(1)}{\sqrt{6}} = \dfrac{10}{\sqrt{6}} = \dfrac{5\sqrt{6}}{3}`,
+    ],
+  },
 ];
