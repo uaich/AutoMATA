@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-obsidian: #090a0e;
+  --surface-primary: #11131a;
+  --surface-elevated: #161923;
+  --border-hairline: #232736;
+  --ink-primary: #f3f4f6;
+  --ink-muted: #8e96ab;
+  --gold-accent: #c8a85a;
+  --gold-bright: #dfc278;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-obsidian);
+  --color-foreground: var(--ink-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+math-field.automata-mathfield {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  --caret-color: #dfc278;
+  --selection-background-color: rgba(200, 168, 90, 0.28);
+  --selection-color: #f3f4f6;
+  --contains-highlight-background-color: rgba(200, 168, 90, 0.1);
+  --placeholder-color: #636b82;
+  --primary-color: #c8a85a;
+}
+
+math-field.automata-mathfield:focus-within {
+  outline: none;
+  border-color: var(--gold-accent);
+  box-shadow: 0 0 0 3px rgba(200, 168, 90, 0.2);
+}
+
+math-field.automata-mathfield::part(virtual-keyboard-toggle) {
+  color: var(--ink-muted);
+}
+
+math-field.automata-mathfield::part(menu-toggle) {
+  display: none;
+}
+
+.katex-display {
+  margin: 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
