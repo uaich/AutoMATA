@@ -107,8 +107,8 @@ def wrap_function_calls(latex: str) -> str:
                 inner = wrap_function_calls(latex[cursor + 1 : arg_end])
                 if exponent is None:
                     out.append(f"(\\{func_name}({inner}))")
-                elif exponent.replace(" ", "") == "-1":
-                    out.append(f"(\\{func_name}^{{-1}}({inner}))")
+                elif exponent.replace(" ", "") == "-1" and func_name in _INVERSE_TRIG:
+                    out.append(f"(\\{_INVERSE_TRIG[func_name]}({inner}))")
                 else:
                     out.append(f"((\\{func_name}({inner}))^{{{exponent}}})")
                 pos = arg_end + 1
@@ -117,3 +117,87 @@ def wrap_function_calls(latex: str) -> str:
         pos = match.end()
     out.append(latex[pos:])
     return "".join(out)
+
+
+_INVERSE_TRIG = {
+    "sin": "arcsin", "cos": "arccos", "tan": "arctan",
+    "csc": "arccsc", "sec": "arcsec", "cot": "arccot",
+}
+_GREEK_CMDS = {
+    "\\alpha", "\\beta", "\\gamma", "\\delta", "\\epsilon", "\\varepsilon",
+    "\\zeta", "\\eta", "\\theta", "\\vartheta", "\\kappa", "\\lambda",
+    "\\mu", "\\nu", "\\xi", "\\rho", "\\varrho", "\\tau", "\\upsilon",
+    "\\phi", "\\varphi", "\\chi", "\\psi", "\\omega",
+}
+_TOKEN_RE = re.compile(
+    r"\\mathit\{[a-zA-Z]+\}|\\[a-zA-Z]+|\d+(?:\.\d*)?|[a-zA-Z]|[^\s]"
+)
+_LEFT_ENDS = {"NUM", "SYM", "MATHIT", "GREEK", "RPAREN", "RBRACE"}
+_RIGHT_STARTS = {"NUM", "SYM", "MATHIT", "GREEK", "LPAREN", "CMD"}
+
+
+def _classify_token(tok: str) -> str:
+    if tok.startswith(r"\mathit{"):
+        return "MATHIT"
+    if tok in _GREEK_CMDS:
+        return "GREEK"
+    if tok.startswith("\\"):
+        return "CMD"
+    if tok[0].isdigit():
+        return "NUM"
+    if tok.isalpha():
+        return "SYM"
+    return {"(": "LPAREN", ")": "RPAREN", "{": "LBRACE", "}": "RBRACE"}.get(tok, "OP")
+
+
+def insert_implicit_multiplication(latex: str) -> str:
+    """Insert explicit '*' at implicit-multiplication boundaries for SymPy Lark."""
+    tokens = [(tok, _classify_token(tok)) for tok in _TOKEN_RE.findall(latex)]
+    out: list[str] = []
+    sub_depth = 0
+    for idx, (tok, kind) in enumerate(tokens):
+        if idx > 0:
+            prev_tok, prev_kind = tokens[idx - 1]
+            if (
+                sub_depth == 0
+                and prev_kind in _LEFT_ENDS
+                and kind in _RIGHT_STARTS
+                and not (kind == "LPAREN" and _is_log_base(tokens, idx))
+            ):
+                out.append(" * ")
+            elif prev_kind == "CMD" and kind in {"SYM", "NUM", "MATHIT"}:
+                out.append(" ")
+        if tok == "{" and idx > 0 and tokens[idx - 1][0] == "_":
+            sub_depth += 1
+        elif tok == "}" and sub_depth > 0:
+            sub_depth -= 1
+        out.append(tok)
+    return "".join(out)
+
+
+def _is_log_base(tokens: list[tuple[str, str]], next_idx: int) -> bool:
+    """Return True if token before next_idx ends the base of \\log_b or \\log_{b}."""
+    prev_kind = tokens[next_idx - 1][1]
+    if prev_kind in {"NUM", "SYM"}:
+        return (
+            next_idx >= 3
+            and tokens[next_idx - 2][0] == "_"
+            and tokens[next_idx - 3][0] == r"\log"
+        )
+    depth = 0
+    for idx in range(next_idx - 1, -1, -1):
+        if tokens[idx][0] == "}":
+            depth += 1
+        elif tokens[idx][0] == "{":
+            depth -= 1
+            if depth == 0:
+                return idx >= 2 and tokens[idx - 1][0] == "_" and tokens[idx - 2][0] == r"\log"
+    return False
+
+
+def normalize_latex(latex: str) -> str:
+    """Run the full MathLive-to-SymPy LaTeX normalization pipeline."""
+    cleaned = strip_mathlive_formatting(latex)
+    cleaned = re.sub(r"\\(d|t)?frac\s*([0-9a-zA-Z])\s*([0-9a-zA-Z])", r"\\frac{\2}{\3}", cleaned)
+    wrapped = wrap_function_calls(cleaned)
+    return insert_implicit_multiplication(wrapped)
