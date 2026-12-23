@@ -81,3 +81,45 @@ def expressions_equivalent(student: sp.Expr, expected: sp.Expr) -> bool:
     if simplified == 0:
         return True
     return _numeric_expressions_equal(student, expected)
+
+
+def _numeric_constant_ratio(student_diff: sp.Expr, expected_diff: sp.Expr) -> bool:
+    """Verify student_diff / expected_diff is a finite non-zero constant across random points."""
+    symbols = sorted(student_diff.free_symbols | expected_diff.free_symbols, key=lambda s: s.name)
+    points = [{}] if not symbols else _candidate_points(symbols)
+    ratios: list[float] = []
+    for pt in points:
+        s_val, e_val = _eval_real(student_diff, pt), _eval_real(expected_diff, pt)
+        if s_val is None or e_val is None or abs(e_val) < 1e-7:
+            continue
+        ratio = s_val / e_val
+        if not math.isfinite(ratio) or abs(ratio) < 1e-7:
+            return False
+        if ratios and not _close(ratio, ratios[0]):
+            return False
+        ratios.append(ratio)
+        if len(ratios) >= (1 if not symbols else MIN_VALID_SAMPLES):
+            return True
+    return False
+
+
+def equations_equivalent(
+    student_lhs: sp.Expr,
+    student_rhs: sp.Expr,
+    expected_lhs: sp.Expr,
+    expected_rhs: sp.Expr,
+) -> bool:
+    """Return True if student equation is a non-zero constant multiple of expected equation."""
+    student_diff = student_lhs - student_rhs
+    expected_diff = expected_lhs - expected_rhs
+    if expressions_equivalent(student_diff, sp.Integer(0)):
+        return expressions_equivalent(expected_diff, sp.Integer(0))
+    if expressions_equivalent(expected_diff, sp.Integer(0)):
+        return False
+
+    ratio = _safe_simplify(student_diff / expected_diff)
+    if ratio is not None and not ratio.free_symbols:
+        val = _eval_real(ratio, {})
+        if val is not None and abs(val) > 1e-9:
+            return True
+    return _numeric_constant_ratio(student_diff, expected_diff)
