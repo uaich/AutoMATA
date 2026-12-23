@@ -201,3 +201,55 @@ def normalize_latex(latex: str) -> str:
     cleaned = re.sub(r"\\(d|t)?frac\s*([0-9a-zA-Z])\s*([0-9a-zA-Z])", r"\\frac{\2}{\3}", cleaned)
     wrapped = wrap_function_calls(cleaned)
     return insert_implicit_multiplication(wrapped)
+
+
+def split_vector_components(latex: str) -> list[str]:
+    """Extract top-level comma-separated components from <a, b, c> or \\langle a, b, c \\rangle."""
+    text = _LEFT_RIGHT_RE.sub("", _STYLE_RE.sub("", latex.strip())).strip()
+    if text.startswith(r"\langle") and text.endswith(r"\rangle"):
+        inner = text[len(r"\langle") : -len(r"\rangle")].strip()
+    elif text.startswith(r"\lt") and text.endswith(r"\gt"):
+        inner = text[len(r"\lt") : -len(r"\gt")].strip()
+    elif text.startswith("<") and text.endswith(">"):
+        inner = text[1:-1].strip()
+    else:
+        raise ValueError("Vector must be enclosed in <...> or \\langle ... \\rangle.")
+    if not inner:
+        raise ValueError("Vector cannot be empty.")
+
+    parts: list[str] = []
+    buf: list[str] = []
+    depths = {"{": 0, "(": 0, "[": 0}
+    closers = {"}": "{", ")": "(", "]": "["}
+    for ch in inner:
+        if ch in depths:
+            depths[ch] += 1
+        elif ch in closers and depths[closers[ch]] > 0:
+            depths[closers[ch]] -= 1
+        if ch == "," and all(v == 0 for v in depths.values()):
+            part = "".join(buf).strip()
+            if not part:
+                raise ValueError("Vector contains an empty component.")
+            parts.append(part)
+            buf = []
+        else:
+            buf.append(ch)
+    last = "".join(buf).strip()
+    if not last:
+        raise ValueError("Vector contains an empty component.")
+    parts.append(last)
+    return parts
+
+
+def split_equation(latex: str) -> tuple[str, str]:
+    """Split a LaTeX equation into (lhs, rhs), requiring exactly one '=' sign."""
+    cleaned = _STYLE_RE.sub("", latex.strip()).strip()
+    if "=" not in cleaned:
+        raise ValueError("Equation must contain an '=' sign.")
+    sides = cleaned.split("=")
+    if len(sides) != 2:
+        raise ValueError("Equation must contain exactly one '=' sign.")
+    lhs, rhs = sides[0].strip(), sides[1].strip()
+    if not lhs or not rhs:
+        raise ValueError("Both sides of the equation must be non-empty.")
+    return lhs, rhs
