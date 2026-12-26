@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Problem } from "@/types/problem";
-import { LoginModal } from "./LoginModal";
 
 interface LandingPageProps {
   problems: Problem[];
@@ -61,7 +60,6 @@ const CAPABILITIES = [
 ];
 
 export function LandingPage({ problems }: LandingPageProps) {
-  const [loginOpen, setLoginOpen] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
 
   return (
@@ -95,13 +93,12 @@ export function LandingPage({ problems }: LandingPageProps) {
           </Link>
 
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setLoginOpen(true)}
-              className="cursor-pointer whitespace-nowrap text-[11px] font-medium tracking-[0.02em] text-[#DDD6C9] transition-colors hover:text-[#E5C87B] sm:text-[15px]"
+            <Link
+              href="/signin"
+              className="whitespace-nowrap text-[11px] font-medium tracking-[0.02em] text-[#DDD6C9] transition-colors hover:text-[#E5C87B] sm:text-[15px]"
             >
               Log in
-            </button>
+            </Link>
           </div>
         </header>
 
@@ -272,8 +269,6 @@ export function LandingPage({ problems }: LandingPageProps) {
           </div>
         </div>
       </footer>
-
-      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
     </div>
   );
 }
