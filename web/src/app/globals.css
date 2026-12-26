@@ -6,7 +6,9 @@
   --surface-elevated: #161923;
   --border-hairline: #232736;
   --ink-primary: #f3f4f6;
+  --ink-parchment: #f5f1e8;
   --ink-muted: #8e96ab;
+  --ink-stone: #a7a093;
   --gold-accent: #c8a85a;
   --gold-bright: #dfc278;
 }
@@ -14,6 +16,7 @@
 @theme inline {
   --color-background: var(--bg-obsidian);
   --color-foreground: var(--ink-primary);
+  --font-display: var(--font-cormorant);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -70,7 +73,36 @@ math-field.automata-mathfield::part(menu-toggle) {
   padding: 0.25rem 0;
 }
 
+@keyframes automata-library-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-20%, 0, 0);
+  }
+}
+
+.automata-library-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 12000 / 1793;
+  background-color: #1a110a;
+  background-image: url("/images/interiorbg.jpg");
+  background-repeat: repeat-x;
+  background-size: 20% 100%;
+  background-position: 0 0;
+  will-change: transform;
+  animation: automata-library-drift 65s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .automata-library-track {
+    animation: none !important;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

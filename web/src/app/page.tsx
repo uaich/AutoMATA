@@ -1,6 +1,6 @@
-import { PracticeWorkspace } from "@/components/PracticeWorkspace";
+import { LandingPage } from "@/components/LandingPage";
 import { PROBLEMS } from "@/data/problems";
 
 export default function HomePage() {
-  return <PracticeWorkspace problems={PROBLEMS} />;
+  return <LandingPage problems={PROBLEMS} />;
 }

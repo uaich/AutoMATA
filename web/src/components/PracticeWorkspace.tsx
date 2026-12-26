@@ -12,10 +12,15 @@ import { Sidebar } from "./Sidebar";
 
 interface PracticeWorkspaceProps {
   problems: Problem[];
+  initialProblemId?: string;
 }
 
-export function PracticeWorkspace({ problems }: PracticeWorkspaceProps) {
-  const [selectedId, setSelectedId] = useState<string>(problems[0]?.id ?? "");
+export function PracticeWorkspace({ problems, initialProblemId }: PracticeWorkspaceProps) {
+  const resolvedInitialId =
+    initialProblemId && problems.some((p) => p.id === initialProblemId)
+      ? initialProblemId
+      : (problems[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState<string>(resolvedInitialId);
   const [solvedIds, setSolvedIds] = useState<Set<string>>(() => new Set());
   const [hydrated, setHydrated] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
