@@ -29,10 +29,41 @@ def test_strip_mathlive_formatting_handles_quirks() -> None:
         (r"\operatorname{sin}(x) + \text{cos}(y)", sp.sin(sp.Symbol("x")) + sp.cos(sp.Symbol("y"))),
         (r"\sin^2(x) + \cos^2(x)", sp.sin(sp.Symbol("x")) ** 2 + sp.cos(sp.Symbol("x")) ** 2),
         (r"\tan^{-1}(x) + 1", sp.atan(sp.Symbol("x")) + 1),
+        (r"\log_2(x)", sp.log(sp.Symbol("x"), 2)),
+        (r"\log_{2}(x)", sp.log(sp.Symbol("x"), 2)),
+        (r"\log_{10}(x)", sp.log(sp.Symbol("x"), 10)),
+        (r"\log_10(x)", sp.log(sp.Symbol("x"), 10)),
+        (r"\log_2 x", sp.log(sp.Symbol("x"), 2)),
+        (r"\log_{10} x", sp.log(sp.Symbol("x"), 10)),
+        (r"\log_a(x)", sp.log(sp.Symbol("x"), sp.Symbol("a"))),
+        (r"\log_e(x)", sp.log(sp.Symbol("x"))),
+        (r"\log_\pi(x)", sp.log(sp.Symbol("x"), sp.pi)),
+        (r"\log_{1/2}(x)", -sp.log(sp.Symbol("x"), 2)),
+        (r"\log_{\frac{1}{2}}(x)", -sp.log(sp.Symbol("x"), 2)),
+        (r"\log_{2x}(y)", sp.log(sp.Symbol("y")) / sp.log(2 * sp.Symbol("x"))),
+        (r"\log_2^3(x)", sp.log(sp.Symbol("x"), 2) ** 3),
+        (r"\log^3_2(x)", sp.log(sp.Symbol("x"), 2) ** 3),
+        (r"\log_2(x)^2", sp.log(sp.Symbol("x"), 2) ** 2),
+        (r"\log_2 \frac{x}{2}", sp.log(sp.Symbol("x") / 2, 2)),
+        (r"\log_2 \sqrt{x}", sp.log(sp.sqrt(sp.Symbol("x")), 2)),
+        (r"\log_2|x|", sp.log(sp.Abs(sp.Symbol("x")), 2)),
+        (r"\log_2(\log_3(x))", sp.log(sp.log(sp.Symbol("x"), 3), 2)),
+        (r"\operatorname{log}_2(x)", sp.log(sp.Symbol("x"), 2)),
+        (r"\mathrm{log}_2(x)", sp.log(sp.Symbol("x"), 2)),
+        (r"\log_2(x^2 + 1) + 5", sp.log(sp.Symbol("x") ** 2 + 1, 2) + 5),
     ],
 )
 def test_parse_latex_expr_quirks(raw_latex: str, expected: sp.Expr) -> None:
     assert sp.simplify(parse_latex_expr(raw_latex) - expected) == 0
+
+
+@pytest.mark.parametrize(
+    "bad_log",
+    [r"\log_2", r"\log_{}(x)", r"\log_(x)", r"\log_2()", r"\log_2("],
+)
+def test_malformed_base_log_raises_parse_error(bad_log: str) -> None:
+    with pytest.raises(LatexParseError):
+        parse_latex_expr(bad_log)
 
 
 def test_vector_and_equation_splitters() -> None:

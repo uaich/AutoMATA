@@ -42,12 +42,17 @@ def strip_mathlive_formatting(latex: str) -> str:
         lambda m: _replace_func_cmd(m, fallback_empty=False),
         text,
     )
-    text = re.sub(r"\\mathrm\s*\{([^{}]*)\}", r"\1", text)
+    text = re.sub(
+        r"\\mathrm\s*\{([^{}]*)\}",
+        lambda m: _replace_func_cmd(m, fallback_empty=False),
+        text,
+    )
     text = re.sub(
         r"\\text\s*\{([^{}]*)\}",
         lambda m: _replace_func_cmd(m, fallback_empty=True),
         text,
     )
+    text = re.sub(r"\\(?:l|r)vert(?![a-zA-Z])", "|", text)
     text = _SPACING_RE.sub(" ", text)
     text = re.sub(r"\\(?:cdot|times)\b", " * ", text)
     text = re.sub(r"\\pi(?![a-zA-Z])", lambda _: PI_PLACEHOLDER, text)
@@ -71,14 +76,19 @@ def _find_matching(text: str, start: int, open_ch: str, close_ch: str) -> int:
 
 
 _FUNC_CALL_RE = re.compile(r"\\(" + "|".join(_KNOWN_FUNCTIONS) + r")(?![a-zA-Z])")
+_FRAC_CMD_RE = re.compile(r"\\(?:d|t)?frac(?![a-zA-Z])")
+_SQRT_CMD_RE = re.compile(r"\\sqrt(?![a-zA-Z])")
+_LATEX_CMD_RE = re.compile(r"\\[a-zA-Z]+")
+_NUMBER_RE = re.compile(r"\d+(?:\.\d*)?")
 
 
 def _consume_exponent(latex: str, cursor: int) -> tuple[str | None, int]:
     """Read optional ^exp or ^{exp} starting at cursor, returning (exponent, new_cursor)."""
+    orig = cursor
     while cursor < len(latex) and latex[cursor].isspace():
         cursor += 1
     if cursor >= len(latex) or latex[cursor] != "^":
-        return None, cursor
+        return None, orig
     exp_start = cursor + 1
     while exp_start < len(latex) and latex[exp_start].isspace():
         exp_start += 1
@@ -88,17 +98,194 @@ def _consume_exponent(latex: str, cursor: int) -> tuple[str | None, int]:
             return latex[exp_start + 1 : exp_end].strip(), exp_end + 1
     elif exp_start < len(latex):
         return latex[exp_start], exp_start + 1
-    return None, cursor
+    return None, orig
+
+
+def _consume_subscript(latex: str, cursor: int) -> tuple[str | None, int]:
+    """Read optional _base or _{base} starting at cursor, returning (base, new_cursor)."""
+    orig = cursor
+    while cursor < len(latex) and latex[cursor].isspace():
+        cursor += 1
+    if cursor >= len(latex) or latex[cursor] != "_":
+        return None, orig
+    sub_start = cursor + 1
+    while sub_start < len(latex) and latex[sub_start].isspace():
+        sub_start += 1
+    if sub_start >= len(latex):
+        return None, orig
+    if latex[sub_start] == "{":
+        sub_end = _find_matching(latex, sub_start, "{", "}")
+        if sub_end != -1:
+            return latex[sub_start + 1 : sub_end].strip(), sub_end + 1
+        return None, orig
+    if latex.startswith(r"\mathit{", sub_start):
+        end = _find_matching(latex, sub_start + len(r"\mathit"), "{", "}")
+        if end != -1:
+            return latex[sub_start : end + 1], end + 1
+        return None, orig
+    if (cmd := _LATEX_CMD_RE.match(latex, sub_start)) is not None:
+        return cmd.group(0), cmd.end()
+    if (num := re.match(r"\d+", latex[sub_start:])) is not None:
+        return num.group(0), sub_start + num.end()
+    if latex[sub_start].isalpha():
+        return latex[sub_start], sub_start + 1
+    return None, orig
+
+
+def _find_closing_bar(latex: str, start: int) -> int:
+    """Return index of matching closing '|' for latex[start] == '|', or -1."""
+    brace_depth = 0
+    paren_depth = 0
+    for idx in range(start + 1, len(latex)):
+        ch = latex[idx]
+        if ch == "{":
+            brace_depth += 1
+        elif ch == "}" and brace_depth > 0:
+            brace_depth -= 1
+        elif ch == "(":
+            paren_depth += 1
+        elif ch == ")" and paren_depth > 0:
+            paren_depth -= 1
+        elif ch == "|" and brace_depth == 0 and paren_depth == 0:
+            return idx
+    return -1
+
+
+def _consume_log_argument(latex: str, cursor: int) -> tuple[str | None, int]:
+    """Read the argument of a base-log: (...), {...}, |...|, or a single LaTeX atom."""
+    orig = cursor
+    while cursor < len(latex) and latex[cursor].isspace():
+        cursor += 1
+    if cursor >= len(latex):
+        return None, orig
+
+    ch = latex[cursor]
+    if ch == "(":
+        end = _find_matching(latex, cursor, "(", ")")
+        if end == -1:
+            return None, orig
+        return latex[cursor + 1 : end], end + 1
+
+    if ch == "{":
+        end = _find_matching(latex, cursor, "{", "}")
+        if end == -1:
+            return None, orig
+        return latex[cursor + 1 : end], end + 1
+
+    if ch == "|":
+        end = _find_closing_bar(latex, cursor)
+        if end == -1:
+            return None, orig
+        return latex[cursor : end + 1], end + 1
+
+    atom_start = cursor
+    if (m := _FRAC_CMD_RE.match(latex, cursor)) is not None:
+        pos = m.end()
+        for _ in range(2):
+            while pos < len(latex) and latex[pos].isspace():
+                pos += 1
+            if pos >= len(latex) or latex[pos] != "{":
+                return None, orig
+            close = _find_matching(latex, pos, "{", "}")
+            if close == -1:
+                return None, orig
+            pos = close + 1
+        atom_end = pos
+    elif (m := _SQRT_CMD_RE.match(latex, cursor)) is not None:
+        pos = m.end()
+        while pos < len(latex) and latex[pos].isspace():
+            pos += 1
+        if pos < len(latex) and latex[pos] == "[":
+            close_sq = _find_matching(latex, pos, "[", "]")
+            if close_sq == -1:
+                return None, orig
+            pos = close_sq + 1
+            while pos < len(latex) and latex[pos].isspace():
+                pos += 1
+        if pos >= len(latex) or latex[pos] != "{":
+            return None, orig
+        close = _find_matching(latex, pos, "{", "}")
+        if close == -1:
+            return None, orig
+        atom_end = close + 1
+    elif latex.startswith(r"\mathit{", cursor):
+        close = _find_matching(latex, cursor + len(r"\mathit"), "{", "}")
+        if close == -1:
+            return None, orig
+        atom_end = close + 1
+    elif (m := _FUNC_CALL_RE.match(latex, cursor)) is not None:
+        pos = m.end()
+        nested_sub: str | None = None
+        if m.group(1) == "log":
+            nested_sub, pos = _consume_subscript(latex, pos)
+        _, pos = _consume_exponent(latex, pos)
+        if m.group(1) == "log" and nested_sub is None:
+            _, pos = _consume_subscript(latex, pos)
+        nested_arg, end = _consume_log_argument(latex, pos)
+        if nested_arg is None:
+            return None, orig
+        return latex[atom_start:end], end
+    elif (m := _LATEX_CMD_RE.match(latex, cursor)) is not None:
+        if m.group(0) not in _GREEK_CMDS:
+            return None, orig
+        atom_end = m.end()
+    elif (m := _NUMBER_RE.match(latex, cursor)) is not None:
+        atom_end = m.end()
+    elif ch.isalpha():
+        atom_end = cursor + 1
+    else:
+        return None, orig
+
+    pos = atom_end
+    for _ in range(2):
+        sub_val, next_pos = _consume_subscript(latex, pos)
+        if sub_val is not None:
+            pos = next_pos
+            continue
+        exp_val, next_pos = _consume_exponent(latex, pos)
+        if exp_val is not None:
+            pos = next_pos
+            continue
+        break
+    return latex[atom_start:pos], pos
 
 
 def wrap_function_calls(latex: str) -> str:
-    """Parenthesize \\func(arg) and rewrite \\func^{k}(arg) to prevent Lark ambiguity."""
+    """Parenthesize \\func(arg), rewrite \\func^{k}(arg), and normalize base-log notation."""
     out: list[str] = []
     pos = 0
     while (match := _FUNC_CALL_RE.search(latex, pos)) is not None:
         out.append(latex[pos : match.start()])
         func_name = match.group(1)
-        exponent, cursor = _consume_exponent(latex, match.end())
+        cursor = match.end()
+        base: str | None = None
+        exponent: str | None = None
+        if func_name == "log":
+            base, cursor = _consume_subscript(latex, cursor)
+            exponent, cursor = _consume_exponent(latex, cursor)
+            if base is None:
+                base, cursor = _consume_subscript(latex, cursor)
+        else:
+            exponent, cursor = _consume_exponent(latex, cursor)
+
+        if func_name == "log" and base is not None:
+            if base:
+                arg, arg_end = _consume_log_argument(latex, cursor)
+                if arg is not None and arg.strip():
+                    inner_arg = wrap_function_calls(arg)
+                    inner_base = wrap_function_calls(base)
+                    log_expr = rf"(\frac{{\ln({inner_arg})}}{{\ln({inner_base})}})"
+                    if exponent is not None:
+                        inner_exp = wrap_function_calls(exponent)
+                        out.append(f"({log_expr}^{{{inner_exp}}})")
+                    else:
+                        out.append(log_expr)
+                    pos = arg_end
+                    continue
+            out.append(match.group(0))
+            pos = match.end()
+            continue
+
         while cursor < len(latex) and latex[cursor].isspace():
             cursor += 1
         if cursor < len(latex) and latex[cursor] == "(":
@@ -110,7 +297,8 @@ def wrap_function_calls(latex: str) -> str:
                 elif exponent.replace(" ", "") == "-1" and func_name in _INVERSE_TRIG:
                     out.append(f"(\\{_INVERSE_TRIG[func_name]}({inner}))")
                 else:
-                    out.append(f"((\\{func_name}({inner}))^{{{exponent}}})")
+                    inner_exp = wrap_function_calls(exponent)
+                    out.append(f"((\\{func_name}({inner}))^{{{inner_exp}}})")
                 pos = arg_end + 1
                 continue
         out.append(match.group(0))
