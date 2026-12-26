@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Problem } from "@/types/problem";
-import { ExploreSearchBar } from "./ExploreSearchBar";
 import { LoginModal } from "./LoginModal";
 
 interface LandingPageProps {
@@ -41,19 +40,22 @@ const CAPABILITIES = [
   {
     index: "01",
     title: "Symbolic Expressions",
-    detail: "Chain rule derivatives, iterated integrals, and normalized directional derivatives verified modulo algebraic rearrangement.",
+    detail:
+      "Chain rule derivatives, iterated integrals, and normalized directional derivatives verified modulo algebraic rearrangement.",
     sample: "−2s · e^(−s² − t²)",
   },
   {
     index: "02",
     title: "3D Gradient Vectors",
-    detail: "Component-by-component symbolic checks with strict dimension validation so 2D and 3D vectors never confuse silently.",
+    detail:
+      "Component-by-component symbolic checks with strict dimension validation so 2D and 3D vectors never confuse silently.",
     sample: "⟨16, 3, −12⟩",
   },
   {
     index: "03",
     title: "Implicit Equations",
-    detail: "Non-zero constant-multiple equivalence for tangent planes and level surfaces while rejecting degenerate identities like 0 = 0.",
+    detail:
+      "Non-zero constant-multiple equivalence for tangent planes and level surfaces while rejecting degenerate identities like 0 = 0.",
     sample: "3x − 2y + 5z = 9",
   },
 ];
@@ -63,23 +65,23 @@ export function LandingPage({ problems }: LandingPageProps) {
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
 
   return (
-    <div id="top" className="min-h-screen bg-[#090A0E] text-[#F5F1E8]">
+    <div id="top" className="font-landing min-h-screen bg-[#090A0E] text-[#F5F1E8]">
       {/* Full-viewport hero matching assets/designs/landingpage.png */}
       <section aria-label="AutoMATA entrance" className="flex h-svh min-h-[580px] flex-col">
-        <header className="grid h-[72px] shrink-0 grid-cols-[1fr_auto_1fr] items-center bg-[#090A0E] px-4 sm:h-[78px] sm:px-10 lg:px-16">
+        <header className="flex h-[68px] shrink-0 items-center justify-between gap-3 bg-[#090A0E] px-4 sm:grid sm:h-[78px] sm:grid-cols-[1fr_auto_1fr] sm:px-10 lg:px-16">
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-3.5 sm:gap-10 lg:gap-16"
+            className="flex items-center gap-2.5 sm:gap-10 lg:gap-16"
           >
             <a
               href="#about"
-              className="whitespace-nowrap text-[11px] font-medium tracking-[0.14em] text-[#DDD6C9] uppercase transition-colors hover:text-[#E5C87B] sm:text-[13px] sm:tracking-[0.18em]"
+              className="whitespace-nowrap text-[10px] font-medium tracking-[0.1em] text-[#DDD6C9] uppercase transition-colors hover:text-[#E5C87B] sm:text-[13px] sm:tracking-[0.16em]"
             >
               ABOUT US
             </a>
             <a
               href="#faq"
-              className="whitespace-nowrap text-[11px] font-medium tracking-[0.14em] text-[#DDD6C9] uppercase transition-colors hover:text-[#E5C87B] sm:text-[13px] sm:tracking-[0.18em]"
+              className="whitespace-nowrap text-[10px] font-medium tracking-[0.1em] text-[#DDD6C9] uppercase transition-colors hover:text-[#E5C87B] sm:text-[13px] sm:tracking-[0.16em]"
             >
               FAQ
             </a>
@@ -87,7 +89,7 @@ export function LandingPage({ problems }: LandingPageProps) {
 
           <Link
             href="/"
-            className="font-display text-[1.45rem] font-semibold tracking-[0.2em] text-[#F5F1E8] uppercase transition-colors hover:text-[#E5C87B] sm:text-[2.05rem] sm:tracking-[0.25em] lg:text-[2.35rem]"
+            className="text-[1.15rem] font-semibold tracking-[0.14em] text-[#F5F1E8] uppercase transition-colors hover:text-[#E5C87B] sm:text-[1.85rem] sm:tracking-[0.22em] lg:text-[2.1rem]"
           >
             AUTOMATA
           </Link>
@@ -96,35 +98,28 @@ export function LandingPage({ problems }: LandingPageProps) {
             <button
               type="button"
               onClick={() => setLoginOpen(true)}
-              className="cursor-pointer whitespace-nowrap text-xs font-medium tracking-[0.04em] text-[#DDD6C9] transition-colors hover:text-[#E5C87B] sm:text-[15px]"
+              className="cursor-pointer whitespace-nowrap text-[11px] font-medium tracking-[0.02em] text-[#DDD6C9] transition-colors hover:text-[#E5C87B] sm:text-[15px]"
             >
               Log in
             </button>
           </div>
         </header>
 
-        {/* Crisp horizontal divider line separating top header from animated bookshelf */}
-        <div
-          aria-hidden="true"
-          className="h-px w-full shrink-0 bg-gradient-to-r from-[#2E271E] via-[#C8A85A]/80 to-[#2E271E]"
-        />
+        {/* Flat solid horizontal divider line separating top header from animated bookshelf */}
+        <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#C8A85A]" />
 
         {/* Area below the line: infinite smooth horizontal scroll of interiorbg */}
         <div className="relative flex-1 overflow-hidden bg-[#1A110A]">
-          <div
-            aria-hidden="true"
-            className="automata-library-track"
-          />
+          <div aria-hidden="true" className="automata-library-track" />
 
-          {/* Subtle top/bottom atmospheric framing so shelves glow warmly and searchbar stays crisp */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(9,10,14,0.42)_0%,rgba(9,10,14,0.04)_14%,rgba(9,10,14,0.08)_64%,rgba(9,10,14,0.72)_100%)]"
-          />
-
-          {/* Bottom-centered \searchbar Explore control */}
+          {/* Bottom-centered flat Explore button */}
           <div className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 sm:bottom-11">
-            <ExploreSearchBar problems={problems} />
+            <Link
+              href="/practice"
+              className="inline-flex h-[52px] min-w-[216px] items-center justify-center rounded-xl border border-[#C8A85A] bg-[#090A0E] px-10 text-base font-medium tracking-[0.04em] text-[#F5F1E8] shadow-[0_14px_36px_rgba(0,0,0,0.65)] transition-colors duration-150 hover:bg-[#C8A85A] hover:text-[#090A0E] sm:min-w-[252px] sm:text-[17px]"
+            >
+              Explore
+            </Link>
           </div>
         </div>
       </section>
@@ -138,12 +133,12 @@ export function LandingPage({ problems }: LandingPageProps) {
         <div className="mx-auto max-w-5xl">
           <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-end">
             <div>
-              <p className="font-mono text-xs tracking-[0.2em] text-[#C8A85A] uppercase">
+              <p className="text-xs font-medium tracking-[0.18em] text-[#C8A85A] uppercase">
                 About Us · Purdue MA 261
               </p>
               <h2
                 id="about-heading"
-                className="mt-3 font-display text-4xl font-semibold tracking-[0.02em] text-[#F5F1E8] sm:text-5xl"
+                className="mt-3 text-3xl font-semibold tracking-[-0.01em] text-[#F5F1E8] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]"
               >
                 An unhurried archive for symbolic multivariate calculus.
               </h2>
@@ -159,12 +154,12 @@ export function LandingPage({ problems }: LandingPageProps) {
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="/practice"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#C8A85A]/60 bg-[#C8A85A]/15 px-4 py-2.5 text-sm font-medium text-[#E5C87B] transition-colors hover:bg-[#C8A85A]/25"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#C8A85A] bg-[#161923] px-4 py-2.5 text-sm font-medium text-[#E5C87B] transition-colors hover:bg-[#C8A85A] hover:text-[#090A0E]"
                 >
                   <span>Enter MA 261 Practice</span>
                   <span aria-hidden="true">→</span>
                 </Link>
-                <span className="font-mono text-xs text-[#8E96AB]">
+                <span className="text-xs text-[#8E96AB]">
                   {problems.length} verified problems · MathLive · KaTeX · SymPy
                 </span>
               </div>
@@ -202,12 +197,12 @@ export function LandingPage({ problems }: LandingPageProps) {
         className="border-t border-[#232736] bg-[#0D0F15] px-6 py-20 sm:px-10 lg:px-16 lg:py-24"
       >
         <div className="mx-auto max-w-3xl">
-          <p className="font-mono text-xs tracking-[0.2em] text-[#C8A85A] uppercase">
+          <p className="text-xs font-medium tracking-[0.18em] text-[#C8A85A] uppercase">
             Frequently Asked Questions
           </p>
           <h2
             id="faq-heading"
-            className="mt-3 font-display text-4xl font-semibold tracking-[0.02em] text-[#F5F1E8] sm:text-5xl"
+            className="mt-3 text-3xl font-semibold tracking-[-0.01em] text-[#F5F1E8] sm:text-4xl"
           >
             How the archive works.
           </h2>
@@ -252,7 +247,7 @@ export function LandingPage({ problems }: LandingPageProps) {
       <footer className="border-t border-[#232736] bg-[#090A0E] px-6 py-8 sm:px-10 lg:px-16">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 text-xs text-[#8E96AB]">
           <div className="flex items-center gap-3">
-            <span className="font-display text-base font-semibold tracking-[0.2em] text-[#F5F1E8] uppercase">
+            <span className="text-sm font-semibold tracking-[0.18em] text-[#F5F1E8] uppercase">
               AUTOMATA
             </span>
             <span aria-hidden="true" className="text-[#232736]">

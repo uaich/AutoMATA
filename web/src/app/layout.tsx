@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  display: "swap",
 });
 
 const geistSans = Geist({
@@ -33,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth">
       <body
-        className={`${cormorant.variable} ${geistSans.variable} ${geistMono.variable} min-h-screen bg-[#090A0E] text-[#F3F4F6] antialiased selection:bg-[#C8A85A]/30 selection:text-[#F3F4F6]`}
+        className={`${fraunces.variable} ${geistSans.variable} ${geistMono.variable} min-h-screen bg-[#090A0E] text-[#F3F4F6] antialiased selection:bg-[#C8A85A]/30 selection:text-[#F3F4F6]`}
       >
         {children}
       </body>

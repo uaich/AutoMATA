@@ -40,7 +40,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#06070A]/80 px-4 backdrop-blur-sm"
+      className="font-landing fixed inset-0 z-50 flex items-center justify-center bg-[#06070A]/85 px-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -49,16 +49,16 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-dialog-title"
-        className="w-full max-w-md rounded-2xl border border-[#C8A85A]/30 bg-[#11131A] p-6 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:p-7"
+        className="w-full max-w-md rounded-2xl border border-[#C8A85A] bg-[#11131A] p-6 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.18em] text-[#C8A85A] uppercase">
+            <p className="text-[11px] font-medium tracking-[0.16em] text-[#C8A85A] uppercase">
               AutoMATA Archive
             </p>
             <h2
               id="login-dialog-title"
-              className="mt-1 font-display text-3xl font-semibold tracking-[0.04em] text-[#F5F1E8]"
+              className="mt-1 text-2xl font-semibold tracking-[0.02em] text-[#F5F1E8]"
             >
               Log in
             </h2>
@@ -107,7 +107,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                 if (notice) setNotice(null);
               }}
               placeholder="name@purdue.edu"
-              className="mt-1.5 block w-full rounded-lg border border-[#232736] bg-[#090A0E] px-3.5 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#636B82] transition-colors focus:border-[#C8A85A] focus:outline-none"
+              className="automata-input mt-1.5 block w-full rounded-lg border border-[#232736] bg-[#090A0E] px-3.5 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#636B82] transition-colors focus:border-[#C8A85A] focus:ring-2 focus:ring-[#C8A85A]/25 focus:outline-none"
             />
           </div>
 
@@ -129,7 +129,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                 if (notice) setNotice(null);
               }}
               placeholder="••••••••"
-              className="mt-1.5 block w-full rounded-lg border border-[#232736] bg-[#090A0E] px-3.5 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#636B82] transition-colors focus:border-[#C8A85A] focus:outline-none"
+              className="automata-input mt-1.5 block w-full rounded-lg border border-[#232736] bg-[#090A0E] px-3.5 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#636B82] transition-colors focus:border-[#C8A85A] focus:ring-2 focus:ring-[#C8A85A]/25 focus:outline-none"
             />
           </div>
 

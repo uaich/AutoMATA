@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --bg-obsidian: #090a0e;
   --surface-primary: #11131a;
   --surface-elevated: #161923;
@@ -16,7 +17,7 @@
 @theme inline {
   --color-background: var(--bg-obsidian);
   --color-foreground: var(--ink-primary);
-  --font-display: var(--font-cormorant);
+  --font-landing: var(--font-fraunces);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -30,6 +31,10 @@ body {
 :focus-visible {
   outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
+}
+
+.automata-input:focus-visible {
+  outline: none;
 }
 
 math-field.automata-mathfield {
