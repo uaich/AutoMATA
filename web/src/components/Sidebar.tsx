@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuthUser } from "@/lib/useAuthUser";
 import type { Problem } from "@/types/problem";
 
 interface SidebarProps {
@@ -11,13 +13,21 @@ interface SidebarProps {
 }
 
 export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarProps) {
+  const router = useRouter();
+  const { user, signOut } = useAuthUser();
   const solvedCount = problems.filter((p) => solvedIds.has(p.id)).length;
   const progressPct = problems.length > 0 ? Math.round((solvedCount / problems.length) * 100) : 0;
+
+  async function handleSignOut() {
+    await signOut();
+    router.push("/signin");
+    router.refresh();
+  }
 
   return (
     <aside
       aria-label="Problem set navigation"
-      className="w-full shrink-0 border-b border-[#232736] bg-[#11131A] lg:w-80 lg:border-r lg:border-b-0"
+      className="flex w-full shrink-0 flex-col border-b border-[#232736] bg-[#11131A] lg:w-80 lg:border-r lg:border-b-0"
     >
       <div className="border-b border-[#232736] px-5 py-5">
         <Link
@@ -99,6 +109,35 @@ export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarPr
           );
         })}
       </nav>
+
+      <div className="mt-auto border-t border-[#232736] px-4 py-3">
+        {user ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] tracking-[0.14em] text-[#8E96AB] uppercase">
+                Signed in
+              </p>
+              <p className="truncate text-xs font-medium text-[#F3F4F6]" title={user.email ?? undefined}>
+                {user.email ?? "Guest account"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-lg border-0 bg-[#D8DBE0] px-3 text-xs font-semibold text-[#090A0E] transition-colors hover:bg-[#BEC3CC] active:bg-[#ACB2BD]"
+            >
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/signin"
+            className="flex min-h-[44px] w-full items-center justify-center rounded-lg border-0 bg-[#D8DBE0] px-3 text-xs font-semibold text-[#090A0E] transition-colors hover:bg-[#BEC3CC] active:bg-[#ACB2BD]"
+          >
+            Sign in
+          </Link>
+        )}
+      </div>
     </aside>
   );
 }

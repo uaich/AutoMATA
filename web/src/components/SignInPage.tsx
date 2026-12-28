@@ -1,17 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { validateSignInCredentials } from "@/lib/auth";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  EDU_SIGNIN_ERROR,
+  formatSupabaseAuthError,
+  isEduEmail,
+  markGuestSession,
+  sanitizeRedirectPath,
+  validateSignInCredentials,
+} from "@/lib/auth";
+import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import { AuthSplitLayout } from "./AuthSplitLayout";
 import { PasswordInput } from "./PasswordInput";
 
-type FeedbackSource = "school" | "google" | "credentials";
+type FeedbackSource = "school" | "google" | "credentials" | "callback";
 
 interface SignInFeedback {
-  kind: "info" | "error";
+  kind: "info" | "success" | "error";
   source: FeedbackSource;
   field?: "email" | "password" | null;
+  isEdu?: boolean;
+  canResend?: boolean;
   message: string;
 }
 
@@ -22,10 +33,10 @@ function SchoolIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-[18px] w-[18px] shrink-0 text-[#DFC278]"
+      className="h-[18px] w-[18px] shrink-0 text-[#090A0E]"
     >
       <path d="M3 10.5 12 5l9 5.5" />
       <path d="M4.5 10.5h15" />
@@ -63,45 +74,162 @@ function GoogleIcon() {
 }
 
 export function SignInPage() {
+  const router = useRouter();
+  const schoolButtonRef = useRef<HTMLButtonElement | null>(null);
   const emailRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [feedback, setFeedback] = useState<SignInFeedback | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [oauthPending, setOauthPending] = useState<"google" | "school" | null>(null);
+  const [nextPath, setNextPath] = useState("/practice");
 
-  const emailInvalid = feedback?.kind === "error" && feedback.field === "email";
+  const eduBlockedLive = isEduEmail(email);
+  const emailInvalid =
+    (feedback?.kind === "error" && feedback.field === "email") || eduBlockedLive;
   const passwordInvalid = feedback?.kind === "error" && feedback.field === "password";
 
-  function handleSsoClick(provider: "school" | "google") {
-    if (provider === "school") {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const rawNext = params.get("next");
+    if (rawNext) {
+      setNextPath(sanitizeRedirectPath(rawNext, "/practice"));
+    }
+
+    const errorParam = params.get("error");
+    const confirmedParam = params.get("confirmed");
+    if (confirmedParam === "1") {
+      setFeedback({
+        kind: "success",
+        source: "callback",
+        message: "Email confirmed! Sign in with your email and password to continue.",
+      });
+    } else if (errorParam === "auth_callback_failed" || errorParam === "invalid_link") {
+      setFeedback({
+        kind: "error",
+        source: "callback",
+        message: "Your sign-in link expired or could not be verified. Please try again.",
+      });
+    } else if (rawNext) {
+      setFeedback({
+        kind: "info",
+        source: "callback",
+        message: "Sign in or create a guest account to access MA 261 practice.",
+      });
+    }
+  }, []);
+
+  async function handleSchoolClick() {
+    if (submitting || oauthPending) return;
+    setOauthPending("school");
+
+    const trimmedDomain = isEduEmail(email)
+      ? email.trim().toLowerCase().split("@")[1]
+      : "purdue.edu";
+
+    const supabase = getBrowserSupabaseClient();
+    if (!supabase) {
       setFeedback({
         kind: "info",
         source: "school",
         message:
-          "Purdue & school SSO is coming soon. You can start practicing MA 261 right now with a guest account below.",
+          "University (.edu) sign-in uses institutional SAML/OIDC SSO. Configure Supabase and your university identity provider to enable it.",
+      });
+      setOauthPending(null);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.auth.signInWithSSO({
+        domain: trimmedDomain,
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+
+      if (error || !data?.url) {
+        setFeedback({
+          kind: "info",
+          source: "school",
+          message: `University SSO for ${trimmedDomain} is not registered in this Supabase instance yet. Register your university SAML/OIDC provider in Supabase Auth to enable .edu sign-in.`,
+        });
+        setOauthPending(null);
+        return;
+      }
+
+      window.location.assign(data.url);
+    } catch {
+      setFeedback({
+        kind: "info",
+        source: "school",
+        message:
+          "University SSO is not configured in this Supabase instance yet. Register your university SAML/OIDC provider in Supabase Auth to enable .edu sign-in.",
+      });
+      setOauthPending(null);
+    }
+  }
+
+  async function handleGoogleClick() {
+    if (submitting || oauthPending) return;
+    const supabase = getBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedback({
+        kind: "error",
+        source: "google",
+        message:
+          "Supabase authentication is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to continue.",
       });
       return;
     }
 
-    setFeedback({
-      kind: "info",
-      source: "google",
-      message:
-        "Google sign-in is coming soon. Continue with a guest account below—your MA 261 solved progress is saved in this browser.",
-    });
+    setOauthPending("google");
+    setFeedback(null);
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+
+      if (error) {
+        setFeedback({
+          kind: "info",
+          source: "google",
+          message:
+            "Google sign-in is not enabled in this Supabase instance yet. Enable the Google OAuth provider in Supabase or sign in with a non-.edu guest account below.",
+        });
+        setOauthPending(null);
+      }
+    } catch {
+      setFeedback({
+        kind: "error",
+        source: "google",
+        message: "Could not start Google sign-in. Please try again.",
+      });
+      setOauthPending(null);
+    }
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting || oauthPending) return;
+
     const validation = validateSignInCredentials(email, password);
     if (!validation.valid && validation.error) {
       setFeedback({
         kind: "error",
         source: "credentials",
         field: validation.field,
+        isEdu: validation.code === "edu_email",
         message: validation.error,
       });
-      if (validation.field === "email") {
+      if (validation.code === "edu_email") {
+        schoolButtonRef.current?.focus();
+      } else if (validation.field === "email") {
         emailRef.current?.focus();
       } else if (validation.field === "password") {
         passwordRef.current?.focus();
@@ -109,12 +237,94 @@ export function SignInPage() {
       return;
     }
 
-    setFeedback({
-      kind: "info",
-      source: "credentials",
-      message:
-        "Cloud account sync is still in development. Select Create a guest account below to jump into Purdue MA 261 practice with local browser progress.",
-    });
+    const supabase = getBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedback({
+        kind: "error",
+        source: "credentials",
+        message:
+          "Supabase authentication is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to continue.",
+      });
+      return;
+    }
+
+    setFeedback(null);
+    setSubmitting(true);
+
+    try {
+      const trimmedEmail = email.trim();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password,
+      });
+
+      if (error) {
+        const unconfirmed = error.message.toLowerCase().includes("email not confirmed");
+        setFeedback({
+          kind: "error",
+          source: "credentials",
+          canResend: unconfirmed,
+          message: formatSupabaseAuthError(error.message),
+        });
+        setSubmitting(false);
+        return;
+      }
+
+      markGuestSession(undefined, new Date(), trimmedEmail);
+      router.push(nextPath);
+      router.refresh();
+    } catch {
+      setFeedback({
+        kind: "error",
+        source: "credentials",
+        message: "Could not reach the authentication service. Please try again.",
+      });
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResendConfirmation() {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || isEduEmail(trimmedEmail) || resending) return;
+    const supabase = getBrowserSupabaseClient();
+    if (!supabase) return;
+
+    setResending(true);
+    try {
+      const confirmUrl = new URL("/auth/callback", window.location.origin);
+      confirmUrl.searchParams.set("flow", "signup");
+      if (nextPath !== "/practice") {
+        confirmUrl.searchParams.set("next", nextPath);
+      }
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: trimmedEmail,
+        options: {
+          emailRedirectTo: confirmUrl.toString(),
+        },
+      });
+      if (error) {
+        setFeedback({
+          kind: "error",
+          source: "credentials",
+          message: formatSupabaseAuthError(error.message),
+        });
+      } else {
+        setFeedback({
+          kind: "success",
+          source: "credentials",
+          message: `Confirmation email resent to ${trimmedEmail}. Check your inbox, then sign in.`,
+        });
+      }
+    } catch {
+      setFeedback({
+        kind: "error",
+        source: "credentials",
+        message: "Could not resend the confirmation email. Please try again.",
+      });
+    } finally {
+      setResending(false);
+    }
   }
 
   return (
@@ -122,11 +332,11 @@ export function SignInPage() {
       headingId="signin-heading"
       heading="Sign in"
       footer={
-        <p className="text-sm text-[#A7A093]">
+        <p className="text-sm text-[#9DA3B2]">
           New Here?{" "}
           <Link
-            href="/signup"
-            className="font-medium text-[#E5C87B] underline decoration-[#C8A85A]/50 underline-offset-4 transition-colors hover:text-[#F5F1E8] hover:decoration-[#F5F1E8]"
+            href={nextPath !== "/practice" ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}
+            className="inline-flex min-h-[44px] items-center font-medium text-[#E5E7EB] underline decoration-[#9CA3AF]/60 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
           >
             Create a guest account
           </Link>
@@ -136,32 +346,35 @@ export function SignInPage() {
       {/* Stacked left-aligned SSO buttons mirroring assets/designs/signin.png */}
       <div className="mt-7 flex flex-col items-start gap-3.5">
         <button
+          ref={schoolButtonRef}
           type="button"
-          onClick={() => handleSsoClick("school")}
-          className="flex h-[50px] w-full cursor-pointer items-center gap-3 rounded-xl border border-[#232736] bg-[#11131A] px-4 text-[15px] font-medium text-[#F5F1E8] transition-colors hover:border-[#C8A85A]/60 hover:bg-[#161923] sm:w-[58%] sm:min-w-[220px]"
+          disabled={submitting || oauthPending !== null}
+          onClick={handleSchoolClick}
+          className="flex h-[50px] w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-[#D8DBE0] px-4 text-[15px] font-medium text-[#090A0E] transition-colors hover:bg-[#BEC3CC] active:bg-[#ACB2BD] disabled:cursor-not-allowed disabled:opacity-60 sm:w-[58%] sm:min-w-[220px]"
         >
           <SchoolIcon />
-          <span>School...</span>
+          <span>{oauthPending === "school" ? "Connecting..." : "School..."}</span>
         </button>
 
         <button
           type="button"
-          onClick={() => handleSsoClick("google")}
-          className="flex h-[50px] w-full cursor-pointer items-center gap-3 rounded-xl border border-[#232736] bg-[#11131A] px-4 text-[15px] font-medium text-[#F5F1E8] transition-colors hover:border-[#C8A85A]/60 hover:bg-[#161923] sm:w-[58%] sm:min-w-[220px]"
+          disabled={submitting || oauthPending !== null}
+          onClick={handleGoogleClick}
+          className="flex h-[50px] w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-[#D8DBE0] px-4 text-[15px] font-medium text-[#090A0E] transition-colors hover:bg-[#BEC3CC] active:bg-[#ACB2BD] disabled:cursor-not-allowed disabled:opacity-60 sm:w-[58%] sm:min-w-[220px]"
         >
           <GoogleIcon />
-          <span>Google...</span>
+          <span>{oauthPending === "google" ? "Redirecting..." : "Google..."}</span>
         </button>
       </div>
 
       {/* Horizontal "or" divider */}
       <div className="my-6 flex items-center gap-4" role="separator" aria-label="or">
         <span aria-hidden="true" className="h-px flex-1 bg-[#232736]" />
-        <span className="font-landing text-sm text-[#A7A093]">or</span>
+        <span className="font-landing text-sm text-[#9DA3B2]">or</span>
         <span aria-hidden="true" className="h-px flex-1 bg-[#232736]" />
       </div>
 
-      {/* Credentials form */}
+      {/* Guest email & password credentials form */}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label htmlFor="signin-email" className="sr-only">
@@ -174,19 +387,43 @@ export function SignInPage() {
             type="email"
             autoComplete="email"
             value={email}
+            disabled={submitting}
             aria-invalid={emailInvalid || undefined}
-            aria-describedby={emailInvalid ? "signin-feedback" : undefined}
+            aria-describedby={
+              eduBlockedLive
+                ? "signin-edu-notice"
+                : emailInvalid
+                  ? "signin-feedback"
+                  : undefined
+            }
             onChange={(event) => {
               setEmail(event.target.value);
               if (feedback?.source === "credentials") setFeedback(null);
             }}
             placeholder="Email"
-            className={`automata-input block h-[52px] w-full rounded-xl border bg-[#090A0E] px-4 text-[15px] text-[#F5F1E8] placeholder:text-[#8E96AB] transition-colors focus:ring-2 focus:outline-none ${
+            className={`automata-input block h-[52px] w-full rounded-xl border-0 px-4 text-[15px] text-[#F5F1E8] placeholder:text-[#8E96AB] transition-colors focus:outline-none disabled:opacity-60 ${
               emailInvalid
-                ? "border-[#D97777] focus:border-[#D97777] focus:ring-[#D97777]/25"
-                : "border-[#232736] hover:border-[#32384D] focus:border-[#C8A85A] focus:ring-[#C8A85A]/20"
+                ? "bg-[#2B171A] focus:bg-[#341C20]"
+                : "bg-[#171A22] hover:bg-[#1D202A] focus:bg-[#232734]"
             }`}
           />
+
+          {eduBlockedLive && (
+            <div
+              id="signin-edu-notice"
+              role="alert"
+              className="mt-2.5 rounded-xl bg-[#2B171A] px-4 py-3 text-[13px] leading-[1.6] text-[#F3B4B4]"
+            >
+              <p>{EDU_SIGNIN_ERROR}</p>
+              <button
+                type="button"
+                onClick={handleSchoolClick}
+                className="mt-1 inline-flex min-h-[44px] cursor-pointer items-center font-semibold text-[#F5F1E8] underline decoration-[#F3B4B4]/70 underline-offset-4 transition-colors hover:text-white"
+              >
+                Use School... university sign-in ↑
+              </button>
+            </div>
+          )}
         </div>
 
         <div>
@@ -206,35 +443,48 @@ export function SignInPage() {
             }}
           />
 
-          <div className="mt-2.5 flex justify-end">
+          <div className="mt-1 flex justify-end">
             <Link
               href="/forgot-password"
-              className="text-[13px] font-medium text-[#DDD6C9] transition-colors hover:text-[#E5C87B]"
+              className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#D1D5DB] transition-colors hover:text-white"
             >
               Forgot password?
             </Link>
           </div>
         </div>
 
-        {feedback && (
+        {feedback && !(eduBlockedLive && feedback.isEdu) && (
           <div
             id="signin-feedback"
             role={feedback.kind === "error" ? "alert" : "status"}
-            className={`rounded-xl border px-4 py-3 text-[13px] leading-relaxed ${
+            className={`rounded-xl px-4 py-3 text-[13px] leading-relaxed ${
               feedback.kind === "error"
-                ? "border-[#D97777]/45 bg-[#D97777]/10 text-[#F3B4B4]"
-                : "border-[#C8A85A]/40 bg-[#C8A85A]/10 text-[#E5C87B]"
+                ? "bg-[#2B171A] text-[#F3B4B4]"
+                : feedback.kind === "success"
+                  ? "bg-[#12261E] text-emerald-300"
+                  : "bg-[#181B24] text-[#D8DBE0]"
             }`}
           >
-            {feedback.message}
+            <p>{feedback.message}</p>
+            {feedback.canResend && (
+              <button
+                type="button"
+                disabled={resending}
+                onClick={handleResendConfirmation}
+                className="mt-1 inline-flex min-h-[44px] cursor-pointer items-center font-semibold text-[#F5F1E8] underline decoration-[#F3B4B4]/70 underline-offset-4 transition-colors hover:text-white disabled:opacity-60"
+              >
+                {resending ? "Resending confirmation..." : "Resend confirmation email"}
+              </button>
+            )}
           </div>
         )}
 
         <button
           type="submit"
-          className="mt-1 h-[48px] w-full cursor-pointer rounded-xl border border-[#C8A85A] bg-[#C8A85A] px-5 text-[15px] font-semibold text-[#090A0E] transition-colors hover:bg-[#DFC278]"
+          disabled={submitting || oauthPending !== null}
+          className="mt-1 h-[48px] w-full cursor-pointer rounded-xl border-0 bg-[#D8DBE0] px-5 text-[15px] font-semibold text-[#090A0E] transition-colors hover:bg-[#BEC3CC] active:bg-[#ACB2BD] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Sign in
+          {submitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
     </AuthSplitLayout>

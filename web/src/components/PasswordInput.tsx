@@ -46,10 +46,10 @@ export function PasswordInput({
           aria-describedby={describedBy}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          className={`automata-input block h-[52px] w-full rounded-xl border bg-[#090A0E] pr-12 pl-4 text-[15px] text-[#F5F1E8] placeholder:text-[#8E96AB] transition-colors focus:ring-2 focus:outline-none ${
+          className={`automata-input block h-[52px] w-full rounded-xl border-0 pr-12 pl-4 text-[15px] text-[#F5F1E8] placeholder:text-[#8E96AB] transition-colors focus:outline-none ${
             invalid
-              ? "border-[#D97777] focus:border-[#D97777] focus:ring-[#D97777]/25"
-              : "border-[#232736] hover:border-[#32384D] focus:border-[#C8A85A] focus:ring-[#C8A85A]/20"
+              ? "bg-[#2B171A] focus:bg-[#341C20]"
+              : "bg-[#171A22] hover:bg-[#1D202A] focus:bg-[#232734]"
           }`}
         />
         <button
@@ -57,7 +57,7 @@ export function PasswordInput({
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[#8E96AB] transition-colors hover:text-[#DFC278]"
+          className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[#9CA3AF] transition-colors hover:text-[#F5F1E8]"
         >
           {visible ? (
             <svg

@@ -8,7 +8,13 @@ interface AuthSplitLayoutProps {
   subtitle?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  imageSrc?: string;
+  imageAlt?: string;
 }
+
+const DEFAULT_IMAGE_SRC = "/images/libraryllobby.jpg";
+const DEFAULT_IMAGE_ALT =
+  "Grand classical library hall with vaulted ceilings, warm brass study lamps, mezzanine galleries, and wooden bookcases";
 
 export function AuthSplitLayout({
   headingId,
@@ -16,6 +22,8 @@ export function AuthSplitLayout({
   subtitle,
   children,
   footer,
+  imageSrc = DEFAULT_IMAGE_SRC,
+  imageAlt = DEFAULT_IMAGE_ALT,
 }: AuthSplitLayoutProps) {
   return (
     <main className="min-h-svh w-full bg-[#090A0E] text-[#F5F1E8]">
@@ -28,7 +36,7 @@ export function AuthSplitLayout({
           <div className="w-full max-w-[460px]">
             <Link
               href="/"
-              className="font-landing group inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-[#A7A093] uppercase transition-colors hover:text-[#E5C87B]"
+              className="font-landing group -ml-1 inline-flex min-h-[44px] items-center gap-2 px-1 text-xs font-medium tracking-[0.2em] text-[#A1A6B3] uppercase transition-colors hover:text-[#F5F1E8]"
             >
               <span
                 aria-hidden="true"
@@ -41,13 +49,13 @@ export function AuthSplitLayout({
 
             <h1
               id={headingId}
-              className="font-landing mt-6 text-[2rem] leading-tight font-semibold tracking-[-0.01em] text-[#F5F1E8] sm:text-[2.25rem]"
+              className="font-landing mt-4 text-[2.15rem] leading-[1.15] font-bold tracking-[-0.02em] text-[#F5F1E8] sm:text-[2.5rem]"
             >
               {heading}
             </h1>
 
             {subtitle && (
-              <p className="mt-2.5 text-sm leading-relaxed text-[#A7A093]">{subtitle}</p>
+              <p className="mt-3 text-[15px] leading-[1.68] text-[#A1A6B3]">{subtitle}</p>
             )}
 
             {children}
@@ -56,23 +64,19 @@ export function AuthSplitLayout({
           {footer && <div className="mt-8 pt-4 lg:mt-10">{footer}</div>}
         </section>
 
-        {/* Right framed architectural library panel */}
+        {/* Right borderless architectural library panel */}
         <aside
           aria-label="AutoMATA library hall"
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#C8A85A]/45 bg-[#11131A] shadow-[0_24px_70px_rgba(0,0,0,0.65)] sm:aspect-[16/9] lg:aspect-auto lg:min-h-full lg:rounded-3xl"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#11131A] sm:aspect-[16/9] lg:aspect-auto lg:min-h-full lg:rounded-3xl"
         >
           <Image
-            src="/images/libraryllobby.jpg"
-            alt="Grand classical library hall with vaulted ceilings, warm brass study lamps, mezzanine galleries, and wooden bookcases"
+            src={imageSrc}
+            alt={imageAlt}
             fill
             priority
             unoptimized
             sizes="(min-width: 1024px) 57vw, 100vw"
             className="object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-[#F5F1E8]/10"
           />
         </aside>
       </div>

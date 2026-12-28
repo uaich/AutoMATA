@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAuthUser } from "@/lib/useAuthUser";
 import type { Problem } from "@/types/problem";
 
 interface LandingPageProps {
@@ -23,9 +24,9 @@ const FAQ_ITEMS = [
   },
   {
     id: "progress-saving",
-    question: "Do I need to log in before practicing?",
+    question: "Do I need an account before practicing?",
     answer:
-      "No. You can explore and solve the full MA 261 problem archive immediately. Solved checkmarks persist automatically in your browser's local storage while cloud account sync is in development.",
+      "Yes. Sign in with your university account (for .edu emails) or create a non-.edu guest account to access the MA 261 practice workspace.",
   },
   {
     id: "math-input",
@@ -61,25 +62,26 @@ const CAPABILITIES = [
 
 export function LandingPage({ problems }: LandingPageProps) {
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
+  const { user, signOut } = useAuthUser();
 
   return (
     <div id="top" className="font-landing min-h-screen bg-[#090A0E] text-[#F5F1E8]">
       {/* Full-viewport hero matching assets/designs/landingpage.png */}
       <section aria-label="AutoMATA entrance" className="flex h-svh min-h-[580px] flex-col">
-        <header className="flex h-[68px] shrink-0 items-center justify-between gap-3 bg-[#090A0E] px-4 sm:grid sm:h-[78px] sm:grid-cols-[1fr_auto_1fr] sm:px-10 lg:px-16">
+        <header className="flex h-[74px] shrink-0 items-center justify-between gap-2 bg-[#090A0E] px-4 sm:grid sm:h-[86px] sm:grid-cols-[1fr_auto_1fr] sm:px-10 lg:px-16">
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-2.5 sm:gap-10 lg:gap-16"
+            className="flex items-center gap-1 sm:gap-8 lg:gap-14"
           >
             <a
               href="#about"
-              className="whitespace-nowrap text-[10px] font-medium tracking-[0.1em] text-[#DDD6C9] uppercase transition-colors hover:text-[#E5C87B] sm:text-[13px] sm:tracking-[0.16em]"
+              className="inline-flex min-h-[44px] items-center px-1 whitespace-nowrap text-[10px] font-medium tracking-[0.1em] text-[#D1D5DB] uppercase transition-colors hover:text-white sm:text-[13px] sm:tracking-[0.16em]"
             >
               ABOUT US
             </a>
             <a
               href="#faq"
-              className="whitespace-nowrap text-[10px] font-medium tracking-[0.1em] text-[#DDD6C9] uppercase transition-colors hover:text-[#E5C87B] sm:text-[13px] sm:tracking-[0.16em]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 whitespace-nowrap text-[10px] font-medium tracking-[0.1em] text-[#D1D5DB] uppercase transition-colors hover:text-white sm:text-[13px] sm:tracking-[0.16em]"
             >
               FAQ
             </a>
@@ -87,33 +89,51 @@ export function LandingPage({ problems }: LandingPageProps) {
 
           <Link
             href="/"
-            className="text-[1.15rem] font-semibold tracking-[0.14em] text-[#F5F1E8] uppercase transition-colors hover:text-[#E5C87B] sm:text-[1.85rem] sm:tracking-[0.22em] lg:text-[2.1rem]"
+            className="inline-flex min-h-[44px] flex-col items-center justify-center px-1 text-center transition-colors hover:text-[#D8DBE0]"
           >
-            AUTOMATA
+            <span className="text-[1.15rem] leading-[1.1] font-bold tracking-[0.14em] text-[#F5F1E8] uppercase sm:text-[1.85rem] sm:tracking-[0.22em] lg:text-[2.1rem]">
+              AUTOMATA
+            </span>
+            <span className="mt-1 text-[9px] leading-none font-normal tracking-[0.08em] text-[#9DA3B2] uppercase sm:text-[10px] sm:tracking-[0.16em]">
+              <span className="sm:hidden">Purdue MA 261 Calculus</span>
+              <span className="hidden sm:inline">Purdue MA 261 · Symbolic Calculus Practice</span>
+            </span>
           </Link>
 
           <div className="flex justify-end">
-            <Link
-              href="/signin"
-              className="whitespace-nowrap text-[11px] font-medium tracking-[0.02em] text-[#DDD6C9] transition-colors hover:text-[#E5C87B] sm:text-[15px]"
-            >
-              Log in
-            </Link>
+            {user ? (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                title={user.email ? `Signed in as ${user.email}` : "Sign out"}
+                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-end px-1 whitespace-nowrap text-[11px] font-medium tracking-[0.02em] text-[#D1D5DB] transition-colors hover:text-white sm:text-[15px]"
+              >
+                Sign out
+              </button>
+            ) : (
+              <Link
+                href="/signin"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-end px-1 whitespace-nowrap text-[11px] font-medium tracking-[0.02em] text-[#D1D5DB] transition-colors hover:text-white sm:text-[15px]"
+              >
+                Log in
+              </Link>
+            )}
           </div>
         </header>
 
         {/* Flat solid horizontal divider line separating top header from animated bookshelf */}
-        <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#C8A85A]" />
+        <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#8E96AB]" />
 
         {/* Area below the line: infinite smooth horizontal scroll of interiorbg */}
         <div className="relative flex-1 overflow-hidden bg-[#1A110A]">
           <div aria-hidden="true" className="automata-library-track" />
 
-          {/* Bottom-centered flat Explore button */}
+          {/* Bottom-centered translucent light-gray Explore button blending with the shelves */}
           <div className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 sm:bottom-11">
             <Link
               href="/practice"
-              className="inline-flex h-[52px] min-w-[216px] items-center justify-center rounded-xl border border-[#C8A85A] bg-[#090A0E] px-10 text-base font-medium tracking-[0.04em] text-[#F5F1E8] shadow-[0_14px_36px_rgba(0,0,0,0.65)] transition-colors duration-150 hover:bg-[#C8A85A] hover:text-[#090A0E] sm:min-w-[252px] sm:text-[17px]"
+              aria-label="Explore Purdue MA 261 practice problems"
+              className="inline-flex h-[52px] min-w-[216px] items-center justify-center rounded-xl border-0 bg-[#D8DBE0]/65 px-10 text-base font-medium tracking-[0.04em] text-[#090A0E] backdrop-blur-[2px] transition-colors duration-150 hover:bg-[#B6BBC5]/78 active:bg-[#A2A8B4]/84 sm:min-w-[252px] sm:text-[17px]"
             >
               Explore
             </Link>
@@ -125,35 +145,33 @@ export function LandingPage({ problems }: LandingPageProps) {
       <section
         id="about"
         aria-labelledby="about-heading"
-        className="border-t border-[#232736] bg-[#090A0E] px-6 py-20 sm:px-10 lg:px-16 lg:py-28"
+        className="bg-[#090A0E] px-6 pt-24 pb-14 sm:px-10 sm:pt-32 sm:pb-16 lg:px-16 lg:pt-40 lg:pb-20"
       >
         <div className="mx-auto max-w-5xl">
-          <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+          <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] text-[#C8A85A] uppercase">
+              <p className="text-xs font-medium tracking-[0.18em] text-[#9DA3B2] uppercase">
                 About Us · Purdue MA 261
               </p>
               <h2
                 id="about-heading"
-                className="mt-3 text-3xl font-semibold tracking-[-0.01em] text-[#F5F1E8] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]"
+                className="mt-3 text-[2.25rem] leading-[1.12] font-bold tracking-[-0.025em] text-[#F5F1E8] sm:text-[2.75rem] lg:text-[3.25rem]"
               >
-                An unhurried archive for symbolic multivariate calculus.
+                Practice Purdue MA 261 with instant symbolic grading.
               </h2>
             </div>
 
-            <div className="space-y-5 text-sm leading-relaxed text-[#B8B2A6] sm:text-[15px]">
-              <p>
-                AutoMATA was built for Purdue MA 261 students preparing for exams where form varies
-                but mathematical truth does not. Enter expressions, gradient vectors, and tangent
-                planes in natural LaTeX with MathLive and verify equivalence immediately against
-                our SymPy engine.
+            <div className="space-y-6">
+              <p className="text-[15px] leading-[1.7] font-normal text-[#B2B7C4]">
+                Write expressions, gradient vectors, and tangent plane equations in MathLive LaTeX
+                and verify symbolic equivalence immediately with SymPy.
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-4">
                 <Link
                   href="/practice"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#C8A85A] bg-[#161923] px-4 py-2.5 text-sm font-medium text-[#E5C87B] transition-colors hover:bg-[#C8A85A] hover:text-[#090A0E]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border-0 bg-[#D8DBE0] px-5 py-2.5 text-sm font-semibold text-[#090A0E] transition-colors hover:bg-[#BEC3CC] active:bg-[#ACB2BD]"
                 >
-                  <span>Enter MA 261 Practice</span>
+                  <span>Solve MA 261 Problems</span>
                   <span aria-hidden="true">→</span>
                 </Link>
                 <span className="text-xs text-[#8E96AB]">
@@ -163,22 +181,22 @@ export function LandingPage({ problems }: LandingPageProps) {
             </div>
           </div>
 
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
+          <div className="mt-16 grid gap-5 md:grid-cols-3">
             {CAPABILITIES.map((item) => (
               <article
                 key={item.index}
-                className="flex flex-col justify-between rounded-xl border border-[#232736] bg-[#11131A] p-6"
+                className="flex flex-col justify-between rounded-xl bg-[#13161E] p-6"
               >
                 <div>
-                  <span className="font-mono text-xs text-[#C8A85A]">{item.index}</span>
-                  <h3 className="mt-3 text-base font-semibold tracking-tight text-[#F5F1E8]">
+                  <span className="font-mono text-xs text-[#9DA3B2]">{item.index}</span>
+                  <h3 className="mt-3 text-xl leading-[1.25] font-semibold tracking-[-0.015em] text-[#F5F1E8]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#9C978B]">
+                  <p className="mt-2.5 text-[15px] leading-[1.7] font-normal text-[#9DA3B2]">
                     {item.detail}
                   </p>
                 </div>
-                <div className="mt-6 rounded-lg border border-[#232736] bg-[#090A0E] px-3.5 py-2.5 font-mono text-xs text-[#DFC278]">
+                <div className="mt-6 rounded-lg bg-[#090A0E] px-3.5 py-2.5 font-mono text-xs text-[#D8DBE0]">
                   {item.sample}
                 </div>
               </article>
@@ -187,41 +205,41 @@ export function LandingPage({ problems }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Below-the-fold FAQ section */}
+      {/* Below-the-fold FAQ section (same cohesive #090A0E canvas, varied vertical cadence) */}
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="border-t border-[#232736] bg-[#0D0F15] px-6 py-20 sm:px-10 lg:px-16 lg:py-24"
+        className="bg-[#090A0E] px-6 pt-10 pb-24 sm:px-10 sm:pt-12 sm:pb-28 lg:px-16 lg:pt-14 lg:pb-36"
       >
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-medium tracking-[0.18em] text-[#C8A85A] uppercase">
+          <p className="text-xs font-medium tracking-[0.18em] text-[#9DA3B2] uppercase">
             Frequently Asked Questions
           </p>
           <h2
             id="faq-heading"
-            className="mt-3 text-3xl font-semibold tracking-[-0.01em] text-[#F5F1E8] sm:text-4xl"
+            className="mt-3 text-[2.25rem] leading-[1.12] font-bold tracking-[-0.025em] text-[#F5F1E8] sm:text-[2.75rem] lg:text-[3.25rem]"
           >
-            How the archive works.
+            Questions about symbolic grading and notation.
           </h2>
 
-          <div className="mt-10 divide-y divide-[#232736] border-y border-[#232736]">
+          <div className="mt-10 space-y-3">
             {FAQ_ITEMS.map((item) => {
               const isOpen = openFaqId === item.id;
               return (
-                <div key={item.id}>
+                <div key={item.id} className="rounded-xl bg-[#13161E] transition-colors">
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${item.id}`}
                     onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors hover:text-[#E5C87B]"
+                    className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-5 py-4 text-left transition-colors hover:bg-[#1A1E29]"
                   >
-                    <span className="text-base font-medium text-[#F5F1E8]">
+                    <span className="text-[17px] leading-[1.3] font-semibold tracking-[-0.01em] text-[#F5F1E8]">
                       {item.question}
                     </span>
                     <span
                       aria-hidden="true"
-                      className="font-mono text-lg leading-none text-[#C8A85A]"
+                      className="font-mono text-lg leading-none text-[#D8DBE0]"
                     >
                       {isOpen ? "−" : "+"}
                     </span>
@@ -229,7 +247,7 @@ export function LandingPage({ problems }: LandingPageProps) {
                   {isOpen && (
                     <div
                       id={`faq-panel-${item.id}`}
-                      className="pb-5 pr-8 text-sm leading-relaxed text-[#B2ACA0]"
+                      className="px-5 pb-5 pr-10 text-[15px] leading-[1.7] font-normal text-[#B2B7C4]"
                     >
                       {item.answer}
                     </div>
@@ -241,30 +259,42 @@ export function LandingPage({ problems }: LandingPageProps) {
         </div>
       </section>
 
-      <footer className="border-t border-[#232736] bg-[#090A0E] px-6 py-8 sm:px-10 lg:px-16">
+      <footer className="bg-[#090A0E] px-6 py-8 sm:px-10 sm:py-10 lg:px-16">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 text-xs text-[#8E96AB]">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-semibold tracking-[0.18em] text-[#F5F1E8] uppercase">
+            <span className="text-sm font-bold tracking-[0.18em] text-[#F5F1E8] uppercase">
               AUTOMATA
             </span>
-            <span aria-hidden="true" className="text-[#232736]">
+            <span aria-hidden="true" className="text-[#3A3F52]">
               ·
             </span>
             <span>Purdue MA 261 Symbolic Practice</span>
           </div>
 
-          <div className="flex items-center gap-6">
-            <a href="#top" className="transition-colors hover:text-[#E5C87B]">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+            <a
+              href="#top"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 transition-colors hover:text-white"
+            >
               Top
             </a>
-            <a href="#about" className="transition-colors hover:text-[#E5C87B]">
+            <a
+              href="#about"
+              className="inline-flex min-h-[44px] items-center px-1.5 transition-colors hover:text-white"
+            >
               About Us
             </a>
-            <a href="#faq" className="transition-colors hover:text-[#E5C87B]">
+            <a
+              href="#faq"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 transition-colors hover:text-white"
+            >
               FAQ
             </a>
-            <Link href="/practice" className="text-[#DFC278] transition-colors hover:text-[#F5F1E8]">
-              Practice →
+            <Link
+              href="/practice"
+              className="inline-flex min-h-[44px] items-center px-1.5 font-medium text-[#D8DBE0] transition-colors hover:text-white"
+            >
+              Start MA 261 Practice →
             </Link>
           </div>
         </div>
