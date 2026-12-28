@@ -1,6 +1,11 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { sanitizeRedirectPath } from "@/lib/auth";
+import {
+  buildOnboardingRedirect,
+  sanitizePostAuthRedirect,
+} from "@/lib/route-protection";
+import { getUserOnboardingCompleted } from "@/lib/supabase/onboarding-status";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
@@ -27,7 +32,7 @@ export async function GET(request: NextRequest) {
   if (tokenHash && type) {
     const supabase = await createServerSupabaseClient();
     if (supabase) {
-      const { error } = await supabase.auth.verifyOtp({
+      const { data, error } = await supabase.auth.verifyOtp({
         type,
         token_hash: tokenHash,
       });
@@ -41,6 +46,24 @@ export async function GET(request: NextRequest) {
             signInUrl.searchParams.set("next", next);
           }
           return NextResponse.redirect(signInUrl);
+        }
+        if (type !== "recovery" && !next.startsWith("/reset-password")) {
+          const userId =
+            data.user?.id ?? (await supabase.auth.getUser()).data.user?.id;
+          if (userId) {
+            const onboardingCompleted = await getUserOnboardingCompleted(
+              supabase,
+              userId,
+            );
+            if (!onboardingCompleted) {
+              return NextResponse.redirect(
+                new URL(buildOnboardingRedirect(next), origin),
+              );
+            }
+          }
+          return NextResponse.redirect(
+            new URL(sanitizePostAuthRedirect(next, "/practice"), origin),
+          );
         }
         return NextResponse.redirect(new URL(next, origin));
       }

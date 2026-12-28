@@ -1,6 +1,8 @@
 import { sanitizeRedirectPath } from "./auth";
 
-export const PROTECTED_ROUTE_PREFIXES = ["/practice"] as const;
+export const ONBOARDING_ROUTE = "/onboarding";
+
+export const PROTECTED_ROUTE_PREFIXES = ["/practice", ONBOARDING_ROUTE] as const;
 
 export const AUTH_ONLY_ROUTES = [
   "/signin",
@@ -14,6 +16,14 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+function stripQueryAndHash(path: string): string {
+  return path.split(/[?#]/)[0] ?? "";
+}
+
+export function isOnboardingRoute(pathname: string): boolean {
+  return matchesPrefix(pathname, ONBOARDING_ROUTE);
+}
+
 export function isProtectedRoute(pathname: string): boolean {
   return PROTECTED_ROUTE_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
 }
@@ -22,22 +32,97 @@ export function isAuthOnlyRoute(pathname: string): boolean {
   return AUTH_ONLY_ROUTES.some((route) => matchesPrefix(pathname, route));
 }
 
+export function sanitizePostAuthRedirect(
+  rawNext: string | null | undefined,
+  fallback = "/practice",
+): string {
+  const candidate = sanitizeRedirectPath(rawNext, fallback);
+  const candidatePath = stripQueryAndHash(candidate);
+
+  if (isOnboardingRoute(candidatePath)) {
+    const queryIndex = candidate.indexOf("?");
+    if (queryIndex !== -1) {
+      const innerParams = new URLSearchParams(candidate.slice(queryIndex));
+      const innerNext = innerParams.get("next");
+      if (innerNext) {
+        const innerCandidate = sanitizeRedirectPath(innerNext, fallback);
+        const innerPath = stripQueryAndHash(innerCandidate);
+        if (
+          innerCandidate &&
+          !isAuthOnlyRoute(innerPath) &&
+          !isOnboardingRoute(innerPath)
+        ) {
+          return innerCandidate;
+        }
+      }
+    }
+    return fallback;
+  }
+
+  if (isAuthOnlyRoute(candidatePath)) {
+    return fallback;
+  }
+
+  return candidate;
+}
+
+export function buildOnboardingRedirect(nextPath?: string | null): string {
+  const target = sanitizePostAuthRedirect(nextPath, "/practice");
+  if (target === "/practice") {
+    return ONBOARDING_ROUTE;
+  }
+  const params = new URLSearchParams({ next: target });
+  return `${ONBOARDING_ROUTE}?${params.toString()}`;
+}
+
 export function getRouteRedirect(
   pathname: string,
   search: string,
   isAuthenticated: boolean,
+  onboardingCompleted = true,
 ): string | null {
-  if (!isAuthenticated && isProtectedRoute(pathname)) {
+  if (!isAuthenticated) {
+    if (!isProtectedRoute(pathname)) {
+      return null;
+    }
+
+    if (isOnboardingRoute(pathname)) {
+      const params = new URLSearchParams(search);
+      const rawNext = params.get("next");
+      const validNext = rawNext ? sanitizePostAuthRedirect(rawNext, "") : "";
+      const requested =
+        validNext && validNext !== "/practice" ? validNext : ONBOARDING_ROUTE;
+      const signInParams = new URLSearchParams({ next: requested });
+      return `/signin?${signInParams.toString()}`;
+    }
+
     const requested = sanitizeRedirectPath(`${pathname}${search}`, "/practice");
     const params = new URLSearchParams({ next: requested });
     return `/signin?${params.toString()}`;
   }
 
-  if (isAuthenticated && isAuthOnlyRoute(pathname)) {
+  if (isOnboardingRoute(pathname)) {
+    if (!onboardingCompleted) {
+      return null;
+    }
     const params = new URLSearchParams(search);
-    const candidate = sanitizeRedirectPath(params.get("next"), "/practice");
-    const candidatePath = candidate.split("?")[0] ?? "/practice";
-    return isAuthOnlyRoute(candidatePath) ? "/practice" : candidate;
+    return sanitizePostAuthRedirect(params.get("next"), "/practice");
+  }
+
+  if (isProtectedRoute(pathname)) {
+    if (!onboardingCompleted) {
+      return buildOnboardingRedirect(`${pathname}${search}`);
+    }
+    return null;
+  }
+
+  if (isAuthOnlyRoute(pathname)) {
+    const params = new URLSearchParams(search);
+    const target = sanitizePostAuthRedirect(params.get("next"), "/practice");
+    if (!onboardingCompleted) {
+      return buildOnboardingRedirect(target);
+    }
+    return target;
   }
 
   return null;

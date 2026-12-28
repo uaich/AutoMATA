@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sanitizeRedirectPath } from "@/lib/auth";
+import {
+  buildOnboardingRedirect,
+  sanitizePostAuthRedirect,
+} from "@/lib/route-protection";
+import { getUserOnboardingCompleted } from "@/lib/supabase/onboarding-status";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -37,8 +42,26 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createServerSupabaseClient();
     if (supabase) {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
+        if (!next.startsWith("/reset-password")) {
+          const userId =
+            data.user?.id ?? (await supabase.auth.getUser()).data.user?.id;
+          if (userId) {
+            const onboardingCompleted = await getUserOnboardingCompleted(
+              supabase,
+              userId,
+            );
+            if (!onboardingCompleted) {
+              return NextResponse.redirect(
+                new URL(buildOnboardingRedirect(next), origin),
+              );
+            }
+          }
+          return NextResponse.redirect(
+            new URL(sanitizePostAuthRedirect(next, "/practice"), origin),
+          );
+        }
         return NextResponse.redirect(new URL(next, origin));
       }
     }

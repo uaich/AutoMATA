@@ -12,6 +12,7 @@ import {
   validateSignUpCredentials,
   type SignUpField,
 } from "@/lib/auth";
+import { buildOnboardingRedirect } from "@/lib/route-protection";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import { AuthSplitLayout } from "./AuthSplitLayout";
 import { PasswordInput } from "./PasswordInput";
@@ -134,7 +135,7 @@ export function SignUpPage() {
 
       if (data.session) {
         markGuestSession(undefined, new Date(), trimmedEmail);
-        router.push(nextPath);
+        router.push(buildOnboardingRedirect(nextPath));
         router.refresh();
         return;
       }

@@ -24,6 +24,13 @@ export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarPr
     router.refresh();
   }
 
+  const rawFullName =
+    typeof user?.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name.trim()
+      : "";
+  const displayName = rawFullName || user?.email || "Guest account";
+  const secondaryEmail = rawFullName && user?.email ? user.email : null;
+
   return (
     <aside
       aria-label="Problem set navigation"
@@ -117,9 +124,24 @@ export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarPr
               <p className="font-mono text-[10px] tracking-[0.14em] text-[#8E96AB] uppercase">
                 Signed in
               </p>
-              <p className="truncate text-xs font-medium text-[#F3F4F6]" title={user.email ?? undefined}>
-                {user.email ?? "Guest account"}
+              <p
+                className="truncate text-xs font-medium text-[#F3F4F6]"
+                title={
+                  secondaryEmail
+                    ? `${displayName} (${secondaryEmail})`
+                    : user.email ?? displayName
+                }
+              >
+                {displayName}
               </p>
+              {secondaryEmail && (
+                <p
+                  className="truncate text-[11px] text-[#8E96AB]"
+                  title={secondaryEmail}
+                >
+                  {secondaryEmail}
+                </p>
+              )}
             </div>
             <button
               type="button"

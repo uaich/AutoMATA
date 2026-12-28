@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 interface AuthSplitLayoutProps {
   headingId: string;
   heading: string;
+  eyebrow?: ReactNode;
   subtitle?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
@@ -19,6 +20,7 @@ const DEFAULT_IMAGE_ALT =
 export function AuthSplitLayout({
   headingId,
   heading,
+  eyebrow,
   subtitle,
   children,
   footer,
@@ -47,9 +49,11 @@ export function AuthSplitLayout({
               <span>AUTOMATA</span>
             </Link>
 
+            {eyebrow && <div className="mt-4">{eyebrow}</div>}
+
             <h1
               id={headingId}
-              className="font-landing mt-4 text-[2.15rem] leading-[1.15] font-bold tracking-[-0.02em] text-[#F5F1E8] sm:text-[2.5rem]"
+              className={`font-landing ${eyebrow ? "mt-5" : "mt-4"} text-[2.15rem] leading-[1.15] font-bold tracking-[-0.02em] text-[#F5F1E8] sm:text-[2.5rem]`}
             >
               {heading}
             </h1>
