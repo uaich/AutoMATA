@@ -37,13 +37,13 @@ export function SignUpPage() {
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [resendNotice, setResendNotice] = useState<string | null>(null);
-  const [nextPath, setNextPath] = useState("/practice");
+  const [nextPath, setNextPath] = useState("/dashboard");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const rawNext = params.get("next");
     if (rawNext) {
-      setNextPath(sanitizeRedirectPath(rawNext, "/practice"));
+      setNextPath(sanitizeRedirectPath(rawNext, "/dashboard"));
     }
   }, []);
 
@@ -58,7 +58,7 @@ export function SignUpPage() {
   function buildSignUpRedirectUrl(): string {
     const confirmUrl = new URL("/auth/callback", window.location.origin);
     confirmUrl.searchParams.set("flow", "signup");
-    if (nextPath !== "/practice") {
+    if (nextPath !== "/dashboard") {
       confirmUrl.searchParams.set("next", nextPath);
     }
     return confirmUrl.toString();
@@ -179,7 +179,7 @@ export function SignUpPage() {
   }
 
   const signInHref =
-    nextPath !== "/practice" ? `/signin?next=${encodeURIComponent(nextPath)}` : "/signin";
+    nextPath !== "/dashboard" ? `/signin?next=${encodeURIComponent(nextPath)}` : "/signin";
 
   return (
     <AuthSplitLayout

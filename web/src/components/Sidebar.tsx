@@ -36,21 +36,31 @@ export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarPr
       aria-label="Problem set navigation"
       className="flex w-full shrink-0 flex-col border-b border-[#232736] bg-[#11131A] lg:w-80 lg:border-r lg:border-b-0"
     >
-      <div className="border-b border-[#232736] px-5 py-5">
+      <div className="border-b border-[#232736] px-5 pt-3 pb-5">
         <Link
-          href="/"
-          className="group inline-flex items-center gap-2.5 rounded-md transition-opacity hover:opacity-90"
+          href="/dashboard"
+          className="mb-2 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-[#8E96AB] transition-colors hover:text-[#DFC278]"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#C8A85A]/40 bg-[#C8A85A]/10 font-mono text-xs font-semibold text-[#DFC278]">
-            ∇
-          </span>
-          <div>
-            <h1 className="text-sm font-semibold tracking-tight text-[#F3F4F6] group-hover:text-[#DFC278] transition-colors">
-              AutoMATA
-            </h1>
-            <p className="text-xs text-[#8E96AB]">Purdue MA 261 · Exam Practice</p>
-          </div>
+          <span aria-hidden="true">←</span>
+          <span>Dashboard</span>
         </Link>
+
+        <div>
+          <Link
+            href="/dashboard"
+            className="group inline-flex items-center gap-2.5 rounded-md transition-opacity hover:opacity-90"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#C8A85A]/40 bg-[#C8A85A]/10 font-mono text-xs font-semibold text-[#DFC278]">
+              ∇
+            </span>
+            <div>
+              <h1 className="text-sm font-semibold tracking-tight text-[#F3F4F6] group-hover:text-[#DFC278] transition-colors">
+                AutoMATA
+              </h1>
+              <p className="text-xs text-[#8E96AB]">Purdue MA 261 · Exam Practice</p>
+            </div>
+          </Link>
+        </div>
 
         <div className="mt-4">
           <div className="flex items-center justify-between text-xs">

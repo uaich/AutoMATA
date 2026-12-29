@@ -25,11 +25,16 @@ export async function getUserOnboardingCompleted(
       .maybeSingle();
 
     if (error) {
+      console.error(
+        "[AutoMATA] Failed to read onboarding status from public.profiles:",
+        error.message,
+      );
       return true;
     }
 
     return hasCompletedOnboarding(data);
-  } catch {
+  } catch (err) {
+    console.error("[AutoMATA] Unexpected error reading onboarding status:", err);
     return true;
   }
 }

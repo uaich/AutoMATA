@@ -1,8 +1,13 @@
 import { sanitizeRedirectPath } from "./auth";
 
+export const HOME_ROUTE = "/dashboard";
 export const ONBOARDING_ROUTE = "/onboarding";
 
-export const PROTECTED_ROUTE_PREFIXES = ["/practice", ONBOARDING_ROUTE] as const;
+export const PROTECTED_ROUTE_PREFIXES = [
+  HOME_ROUTE,
+  "/practice",
+  ONBOARDING_ROUTE,
+] as const;
 
 export const AUTH_ONLY_ROUTES = [
   "/signin",
@@ -34,7 +39,7 @@ export function isAuthOnlyRoute(pathname: string): boolean {
 
 export function sanitizePostAuthRedirect(
   rawNext: string | null | undefined,
-  fallback = "/practice",
+  fallback = HOME_ROUTE,
 ): string {
   const candidate = sanitizeRedirectPath(rawNext, fallback);
   const candidatePath = stripQueryAndHash(candidate);
@@ -67,8 +72,8 @@ export function sanitizePostAuthRedirect(
 }
 
 export function buildOnboardingRedirect(nextPath?: string | null): string {
-  const target = sanitizePostAuthRedirect(nextPath, "/practice");
-  if (target === "/practice") {
+  const target = sanitizePostAuthRedirect(nextPath, HOME_ROUTE);
+  if (target === HOME_ROUTE) {
     return ONBOARDING_ROUTE;
   }
   const params = new URLSearchParams({ next: target });
@@ -91,12 +96,12 @@ export function getRouteRedirect(
       const rawNext = params.get("next");
       const validNext = rawNext ? sanitizePostAuthRedirect(rawNext, "") : "";
       const requested =
-        validNext && validNext !== "/practice" ? validNext : ONBOARDING_ROUTE;
+        validNext && validNext !== HOME_ROUTE ? validNext : ONBOARDING_ROUTE;
       const signInParams = new URLSearchParams({ next: requested });
       return `/signin?${signInParams.toString()}`;
     }
 
-    const requested = sanitizeRedirectPath(`${pathname}${search}`, "/practice");
+    const requested = sanitizeRedirectPath(`${pathname}${search}`, HOME_ROUTE);
     const params = new URLSearchParams({ next: requested });
     return `/signin?${params.toString()}`;
   }
@@ -106,7 +111,7 @@ export function getRouteRedirect(
       return null;
     }
     const params = new URLSearchParams(search);
-    return sanitizePostAuthRedirect(params.get("next"), "/practice");
+    return sanitizePostAuthRedirect(params.get("next"), HOME_ROUTE);
   }
 
   if (isProtectedRoute(pathname)) {
@@ -118,7 +123,7 @@ export function getRouteRedirect(
 
   if (isAuthOnlyRoute(pathname)) {
     const params = new URLSearchParams(search);
-    const target = sanitizePostAuthRedirect(params.get("next"), "/practice");
+    const target = sanitizePostAuthRedirect(params.get("next"), HOME_ROUTE);
     if (!onboardingCompleted) {
       return buildOnboardingRedirect(target);
     }

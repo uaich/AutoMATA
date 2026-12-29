@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const flow = searchParams.get("flow");
   const authError = searchParams.get("error");
   const rawNext = searchParams.get("next");
-  const next = sanitizeRedirectPath(rawNext, "/practice");
+  const next = sanitizeRedirectPath(rawNext, "/dashboard");
 
   if (authError) {
     const failureUrl = new URL("/signin", origin);
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
 
     const signInUrl = new URL("/signin", origin);
     signInUrl.searchParams.set("confirmed", "1");
-    if (rawNext && next !== "/practice") {
+    if (rawNext && next !== "/dashboard") {
       signInUrl.searchParams.set("next", next);
     }
     return NextResponse.redirect(signInUrl);
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
             }
           }
           return NextResponse.redirect(
-            new URL(sanitizePostAuthRedirect(next, "/practice"), origin),
+            new URL(sanitizePostAuthRedirect(next, "/dashboard"), origin),
           );
         }
         return NextResponse.redirect(new URL(next, origin));

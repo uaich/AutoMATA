@@ -24,7 +24,7 @@ export default async function OnboardingRoutePage({
   const rawNext = Array.isArray(resolvedSearchParams?.next)
     ? resolvedSearchParams.next[0]
     : resolvedSearchParams?.next;
-  const sanitizedNext = sanitizePostAuthRedirect(rawNext, "/practice");
+  const sanitizedNext = sanitizePostAuthRedirect(rawNext, "/dashboard");
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
@@ -41,7 +41,7 @@ export default async function OnboardingRoutePage({
 
   if (!user) {
     const signInNext =
-      sanitizedNext !== "/practice" ? sanitizedNext : "/onboarding";
+      sanitizedNext !== "/dashboard" ? sanitizedNext : "/onboarding";
     redirect(`/signin?${new URLSearchParams({ next: signInNext }).toString()}`);
   }
 

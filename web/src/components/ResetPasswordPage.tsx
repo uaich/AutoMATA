@@ -184,16 +184,16 @@ export function ResetPasswordPage({ initialEmail }: ResetPasswordPageProps) {
                   for <span className="font-medium text-[#F5F1E8]">{sessionEmail}</span>
                 </>
               ) : null}
-              —continue into MA 261 practice or return to Sign in below.
+              —continue to your dashboard or return to Sign in below.
             </p>
           </div>
 
           <div className="space-y-3">
             <Link
-              href="/practice"
+              href="/dashboard"
               className="flex h-[48px] w-full items-center justify-center gap-2 rounded-xl border-0 bg-[#D8DBE0] px-5 text-[15px] font-semibold text-[#090A0E] transition-colors hover:bg-[#BEC3CC] active:bg-[#ACB2BD]"
             >
-              <span>Continue to MA 261 Practice</span>
+              <span>Continue to Dashboard</span>
               <span aria-hidden="true">→</span>
             </Link>
 

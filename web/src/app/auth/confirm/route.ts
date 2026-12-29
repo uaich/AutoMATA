@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     rawType && ALLOWED_OTP_TYPES.has(rawType as EmailOtpType)
       ? (rawType as EmailOtpType)
       : null;
-  const fallbackNext = type === "recovery" ? "/reset-password" : "/practice";
+  const fallbackNext = type === "recovery" ? "/reset-password" : "/dashboard";
   const next = sanitizeRedirectPath(rawNext, fallbackNext);
 
   if (tokenHash && type) {
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
           await supabase.auth.signOut();
           const signInUrl = new URL("/signin", origin);
           signInUrl.searchParams.set("confirmed", "1");
-          if (rawNext && next !== "/practice") {
+          if (rawNext && next !== "/dashboard") {
             signInUrl.searchParams.set("next", next);
           }
           return NextResponse.redirect(signInUrl);
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
             }
           }
           return NextResponse.redirect(
-            new URL(sanitizePostAuthRedirect(next, "/practice"), origin),
+            new URL(sanitizePostAuthRedirect(next, "/dashboard"), origin),
           );
         }
         return NextResponse.redirect(new URL(next, origin));
