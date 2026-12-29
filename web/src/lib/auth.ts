@@ -230,7 +230,7 @@ export function validateSignUpCredentials(
 
 export function sanitizeRedirectPath(
   nextPath: string | null | undefined,
-  fallback = "/practice",
+  fallback = "/dashboard",
 ): string {
   if (!nextPath) return fallback;
   const trimmed = nextPath.trim();

@@ -25,7 +25,7 @@ const TOTAL_STEPS = ONBOARDING_QUESTIONS.length;
 function getStepSubtitle(step: 1 | 2 | 3 | 4, firstName: string): string {
   switch (step) {
     case 1:
-      return "Takes under a minute—just four brief prompts before you jump into MA 261 practice.";
+      return "Takes under a minute—just four brief prompts before opening your dashboard.";
     case 2:
       return firstName
         ? `Nice to meet you, ${firstName}. Tell us what brings you to AutoMATA.`
@@ -42,7 +42,7 @@ function getStepSubtitle(step: 1 | 2 | 3 | 4, firstName: string): string {
 }
 
 export function OnboardingPage({
-  nextPath = "/practice",
+  nextPath = "/dashboard",
   initialName = "",
   userEmail,
 }: OnboardingPageProps) {
@@ -400,7 +400,11 @@ export function OnboardingPage({
               <span>Saving...</span>
             ) : isLastStep ? (
               <>
-                <span>Finish &amp; Start Practicing</span>
+                <span>
+                  {nextPath.startsWith("/practice")
+                    ? "Finish & Start Practicing"
+                    : "Finish & Go to Dashboard"}
+                </span>
                 <span aria-hidden="true">→</span>
               </>
             ) : (

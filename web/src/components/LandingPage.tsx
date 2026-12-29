@@ -131,8 +131,8 @@ export function LandingPage({ problems }: LandingPageProps) {
           {/* Bottom-centered translucent light-gray Explore button blending with the shelves */}
           <div className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 sm:bottom-11">
             <Link
-              href="/practice"
-              aria-label="Explore Purdue MA 261 practice problems"
+              href="/dashboard"
+              aria-label="Explore AutoMATA courses"
               className="inline-flex h-[52px] min-w-[216px] items-center justify-center rounded-xl border-0 bg-[#D8DBE0]/65 px-10 text-base font-medium tracking-[0.04em] text-[#090A0E] backdrop-blur-[2px] transition-colors duration-150 hover:bg-[#B6BBC5]/78 active:bg-[#A2A8B4]/84 sm:min-w-[252px] sm:text-[17px]"
             >
               Explore
@@ -291,10 +291,10 @@ export function LandingPage({ problems }: LandingPageProps) {
               FAQ
             </a>
             <Link
-              href="/practice"
+              href="/dashboard"
               className="inline-flex min-h-[44px] items-center px-1.5 font-medium text-[#D8DBE0] transition-colors hover:text-white"
             >
-              Start MA 261 Practice →
+              Open Dashboard →
             </Link>
           </div>
         </div>

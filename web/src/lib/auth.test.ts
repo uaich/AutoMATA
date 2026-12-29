@@ -196,8 +196,8 @@ describe("auth validation, .edu blocking, and session helpers", () => {
     expect(sanitizeRedirectPath("/practice?problem=ma261-01-chain-rule")).toBe(
       "/practice?problem=ma261-01-chain-rule",
     );
-    expect(sanitizeRedirectPath("https://evil.example/phish")).toBe("/practice");
-    expect(sanitizeRedirectPath("//evil.example")).toBe("/practice");
+    expect(sanitizeRedirectPath("https://evil.example/phish")).toBe("/dashboard");
+    expect(sanitizeRedirectPath("//evil.example")).toBe("/dashboard");
     expect(sanitizeRedirectPath(null, "/signin")).toBe("/signin");
 
     expect(formatSupabaseAuthError("Invalid login credentials")).toContain(

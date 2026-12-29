@@ -11,7 +11,12 @@ import {
   sanitizeRedirectPath,
   validateSignInCredentials,
 } from "@/lib/auth";
+import {
+  buildOnboardingRedirect,
+  sanitizePostAuthRedirect,
+} from "@/lib/route-protection";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
+import { getUserOnboardingCompleted } from "@/lib/supabase/onboarding-status";
 import { AuthSplitLayout } from "./AuthSplitLayout";
 import { PasswordInput } from "./PasswordInput";
 
@@ -84,7 +89,7 @@ export function SignInPage() {
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [oauthPending, setOauthPending] = useState<"google" | "school" | null>(null);
-  const [nextPath, setNextPath] = useState("/practice");
+  const [nextPath, setNextPath] = useState("/dashboard");
 
   const eduBlockedLive = isEduEmail(email);
   const emailInvalid =
@@ -94,8 +99,9 @@ export function SignInPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const rawNext = params.get("next");
+    const resolvedNext = rawNext ? sanitizeRedirectPath(rawNext, "/dashboard") : "/dashboard";
     if (rawNext) {
-      setNextPath(sanitizeRedirectPath(rawNext, "/practice"));
+      setNextPath(resolvedNext);
     }
 
     const errorParam = params.get("error");
@@ -116,7 +122,9 @@ export function SignInPage() {
       setFeedback({
         kind: "info",
         source: "callback",
-        message: "Sign in or create a guest account to access MA 261 practice.",
+        message: resolvedNext.startsWith("/practice")
+          ? "Sign in or create a guest account to access MA 261 practice."
+          : "Sign in or create a guest account to open your AutoMATA dashboard.",
       });
     }
   }, []);
@@ -253,7 +261,7 @@ export function SignInPage() {
 
     try {
       const trimmedEmail = email.trim();
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: trimmedEmail,
         password,
       });
@@ -271,7 +279,17 @@ export function SignInPage() {
       }
 
       markGuestSession(undefined, new Date(), trimmedEmail);
-      router.push(nextPath);
+
+      const userId = data.user?.id;
+      const postAuthTarget = sanitizePostAuthRedirect(nextPath, "/dashboard");
+      const onboardingCompleted = userId
+        ? await getUserOnboardingCompleted(supabase, userId)
+        : true;
+      const destination = onboardingCompleted
+        ? postAuthTarget
+        : buildOnboardingRedirect(postAuthTarget);
+
+      router.push(destination);
       router.refresh();
     } catch {
       setFeedback({
@@ -293,7 +311,7 @@ export function SignInPage() {
     try {
       const confirmUrl = new URL("/auth/callback", window.location.origin);
       confirmUrl.searchParams.set("flow", "signup");
-      if (nextPath !== "/practice") {
+      if (nextPath !== "/dashboard") {
         confirmUrl.searchParams.set("next", nextPath);
       }
       const { error } = await supabase.auth.resend({
@@ -335,7 +353,7 @@ export function SignInPage() {
         <p className="text-sm text-[#9DA3B2]">
           New Here?{" "}
           <Link
-            href={nextPath !== "/practice" ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}
+            href={nextPath !== "/dashboard" ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}
             className="inline-flex min-h-[44px] items-center font-medium text-[#E5E7EB] underline decoration-[#9CA3AF]/60 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
           >
             Create a guest account

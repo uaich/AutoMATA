@@ -10,6 +10,8 @@ import {
 
 describe("route protection policy", () => {
   it("classifies protected, onboarding, and auth-only routes accurately", () => {
+    expect(isProtectedRoute("/dashboard")).toBe(true);
+    expect(isProtectedRoute("/dashboard/settings")).toBe(true);
     expect(isProtectedRoute("/practice")).toBe(true);
     expect(isProtectedRoute("/practice/ma261")).toBe(true);
     expect(isProtectedRoute("/onboarding")).toBe(true);
@@ -21,6 +23,7 @@ describe("route protection policy", () => {
 
     expect(isOnboardingRoute("/onboarding")).toBe(true);
     expect(isOnboardingRoute("/onboarding/done")).toBe(true);
+    expect(isOnboardingRoute("/dashboard")).toBe(false);
     expect(isOnboardingRoute("/practice")).toBe(false);
 
     expect(isAuthOnlyRoute("/signin")).toBe(true);
@@ -31,16 +34,21 @@ describe("route protection policy", () => {
     expect(isAuthOnlyRoute("/reset-password")).toBe(false);
     expect(isAuthOnlyRoute("/onboarding")).toBe(false);
     expect(isAuthOnlyRoute("/")).toBe(false);
+    expect(isAuthOnlyRoute("/dashboard")).toBe(false);
     expect(isAuthOnlyRoute("/practice")).toBe(false);
   });
 
   it("redirects unauthenticated visitors on protected routes to /signin with preserved next path", () => {
+    expect(getRouteRedirect("/dashboard", "", false)).toBe("/signin?next=%2Fdashboard");
     expect(getRouteRedirect("/practice", "", false)).toBe("/signin?next=%2Fpractice");
     expect(
       getRouteRedirect("/practice", "?problem=ma261-02-gradient-vector", false),
     ).toBe("/signin?next=%2Fpractice%3Fproblem%3Dma261-02-gradient-vector");
 
     expect(getRouteRedirect("/onboarding", "", false)).toBe("/signin?next=%2Fonboarding");
+    expect(
+      getRouteRedirect("/onboarding", "?next=%2Fdashboard", false),
+    ).toBe("/signin?next=%2Fonboarding");
     expect(
       getRouteRedirect("/onboarding", "?next=%2Fpractice%3Fproblem%3Dma261-02", false),
     ).toBe("/signin?next=%2Fpractice%3Fproblem%3Dma261-02");
@@ -66,21 +74,21 @@ describe("route protection policy", () => {
     expect(getRouteRedirect("/api/onboarding", "", false)).toBeNull();
   });
 
-  it("redirects authenticated users with completed onboarding away from auth-only routes and prevents open redirects or loops", () => {
-    expect(getRouteRedirect("/signin", "", true)).toBe("/practice");
-    expect(getRouteRedirect("/signup", "", true)).toBe("/practice");
-    expect(getRouteRedirect("/forgot-password", "", true)).toBe("/practice");
+  it("redirects authenticated users with completed onboarding to /dashboard by default and prevents open redirects or loops", () => {
+    expect(getRouteRedirect("/signin", "", true)).toBe("/dashboard");
+    expect(getRouteRedirect("/signup", "", true)).toBe("/dashboard");
+    expect(getRouteRedirect("/forgot-password", "", true)).toBe("/dashboard");
     expect(
       getRouteRedirect("/signin", "?next=%2Fpractice%3Fproblem%3Dma261-03-tangent-plane", true),
     ).toBe("/practice?problem=ma261-03-tangent-plane");
 
     // Prevent external open-redirect and auth/onboarding route redirect loops.
     expect(getRouteRedirect("/signin", "?next=https%3A%2F%2Fevil.example", true)).toBe(
-      "/practice",
+      "/dashboard",
     );
-    expect(getRouteRedirect("/signin", "?next=%2Fsignin", true)).toBe("/practice");
-    expect(getRouteRedirect("/signup", "?next=%2Flogin", true)).toBe("/practice");
-    expect(getRouteRedirect("/signin", "?next=%2Fonboarding", true, true)).toBe("/practice");
+    expect(getRouteRedirect("/signin", "?next=%2Fsignin", true)).toBe("/dashboard");
+    expect(getRouteRedirect("/signup", "?next=%2Flogin", true)).toBe("/dashboard");
+    expect(getRouteRedirect("/signin", "?next=%2Fonboarding", true, true)).toBe("/dashboard");
     expect(
       getRouteRedirect(
         "/signin",
@@ -98,8 +106,13 @@ describe("route protection policy", () => {
       getRouteRedirect("/onboarding", "?next=%2Fpractice%3Fproblem%3Dma261-02", true, false),
     ).toBeNull();
 
-    // Protected routes redirect to /onboarding while preserving non-default next path.
-    expect(getRouteRedirect("/practice", "", true, false)).toBe("/onboarding");
+    // Default /dashboard redirects cleanly to /onboarding without redundant next param.
+    expect(getRouteRedirect("/dashboard", "", true, false)).toBe("/onboarding");
+
+    // Explicit /practice deep links redirect to /onboarding while preserving next path.
+    expect(getRouteRedirect("/practice", "", true, false)).toBe(
+      "/onboarding?next=%2Fpractice",
+    );
     expect(
       getRouteRedirect("/practice", "?problem=ma261-02-gradient-vector", true, false),
     ).toBe("/onboarding?next=%2Fpractice%3Fproblem%3Dma261-02-gradient-vector");
@@ -112,6 +125,9 @@ describe("route protection policy", () => {
     expect(getRouteRedirect("/signup", "", true, false)).toBe("/onboarding");
     expect(getRouteRedirect("/forgot-password", "", true, false)).toBe("/onboarding");
     expect(
+      getRouteRedirect("/signin", "?next=%2Fdashboard", true, false),
+    ).toBe("/onboarding");
+    expect(
       getRouteRedirect("/signin", "?next=%2Fpractice%3Fproblem%3Dma261-02", true, false),
     ).toBe("/onboarding?next=%2Fpractice%3Fproblem%3Dma261-02");
     expect(getRouteRedirect("/signin", "?next=%2Fonboarding", true, false)).toBe(
@@ -123,27 +139,28 @@ describe("route protection policy", () => {
   });
 
   it("redirects completed users away from /onboarding without loops or open redirects", () => {
-    expect(getRouteRedirect("/onboarding", "", true, true)).toBe("/practice");
+    expect(getRouteRedirect("/onboarding", "", true, true)).toBe("/dashboard");
     expect(
       getRouteRedirect("/onboarding", "?next=%2Fpractice%3Fproblem%3Dma261-03", true, true),
     ).toBe("/practice?problem=ma261-03");
     expect(getRouteRedirect("/onboarding", "?next=%2Fonboarding", true, true)).toBe(
-      "/practice",
+      "/dashboard",
     );
     expect(getRouteRedirect("/onboarding", "?next=%2Fsignin", true, true)).toBe(
-      "/practice",
+      "/dashboard",
     );
     expect(
       getRouteRedirect("/onboarding", "?next=https%3A%2F%2Fevil.example", true, true),
-    ).toBe("/practice");
+    ).toBe("/dashboard");
     expect(getRouteRedirect("/onboarding", "?next=%2F%2Fevil.example", true, true)).toBe(
-      "/practice",
+      "/dashboard",
     );
   });
 
-  it("keeps landing, practice (when onboarded), reset-password, callbacks, and API routes loop-free", () => {
+  it("keeps landing, dashboard/practice (when onboarded), reset-password, callbacks, and API routes loop-free", () => {
     expect(getRouteRedirect("/", "", true, true)).toBeNull();
     expect(getRouteRedirect("/", "", true, false)).toBeNull();
+    expect(getRouteRedirect("/dashboard", "", true, true)).toBeNull();
     expect(getRouteRedirect("/practice", "", true, true)).toBeNull();
     expect(getRouteRedirect("/reset-password", "", true, true)).toBeNull();
     expect(getRouteRedirect("/reset-password", "", true, false)).toBeNull();
@@ -154,17 +171,18 @@ describe("route protection policy", () => {
   });
 
   it("builds and sanitizes onboarding redirect helpers cleanly", () => {
-    expect(buildOnboardingRedirect("/practice")).toBe("/onboarding");
+    expect(buildOnboardingRedirect("/dashboard")).toBe("/onboarding");
     expect(buildOnboardingRedirect("/onboarding")).toBe("/onboarding");
     expect(buildOnboardingRedirect("/signin")).toBe("/onboarding");
     expect(buildOnboardingRedirect("https://evil.example")).toBe("/onboarding");
+    expect(buildOnboardingRedirect("/practice")).toBe("/onboarding?next=%2Fpractice");
     expect(buildOnboardingRedirect("/practice?problem=ma261-01")).toBe(
       "/onboarding?next=%2Fpractice%3Fproblem%3Dma261-01",
     );
 
-    expect(sanitizePostAuthRedirect("/onboarding")).toBe("/practice");
-    expect(sanitizePostAuthRedirect("/signin")).toBe("/practice");
-    expect(sanitizePostAuthRedirect("https://evil.example")).toBe("/practice");
+    expect(sanitizePostAuthRedirect("/onboarding")).toBe("/dashboard");
+    expect(sanitizePostAuthRedirect("/signin")).toBe("/dashboard");
+    expect(sanitizePostAuthRedirect("https://evil.example")).toBe("/dashboard");
     expect(sanitizePostAuthRedirect("/practice?problem=ma261-05")).toBe(
       "/practice?problem=ma261-05",
     );
