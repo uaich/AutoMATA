@@ -5,6 +5,8 @@ import type { GradeResponse } from "@/types/problem";
 import { FeedbackSection } from "./FeedbackSection";
 import { MathInput, type MathInputHandle } from "./MathInput";
 import { QuickInsertBar } from "./QuickInsertBar";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
 
 interface AnswerPanelProps {
   value: string;
@@ -30,7 +32,7 @@ export function AnswerPanel({
   };
 
   return (
-    <section className="space-y-4 rounded-xl border border-[#232736] bg-[#11131A] p-6">
+    <Card className="space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="text-xs font-medium uppercase tracking-wider text-[#8E96AB]">
           Your Answer
@@ -50,26 +52,28 @@ export function AnswerPanel({
         <QuickInsertBar onInsert={handleInsert} disabled={submitting} />
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={onClear}
             disabled={submitting || !value}
-            className="rounded-lg border border-[#232736] bg-[#161923] px-3.5 py-2 text-xs font-medium text-[#8E96AB] transition-colors hover:border-[#8E96AB]/50 hover:text-[#F3F4F6] disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-9"
           >
             Clear
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={onSubmit}
             disabled={submitting || !value.trim()}
-            className="rounded-lg bg-[#C8A85A] px-4 py-2 text-xs font-semibold text-[#090A0E] transition-colors hover:bg-[#DFC278] disabled:cursor-not-allowed disabled:opacity-45"
+            className="h-9"
           >
             {submitting ? "Grading…" : "Submit Answer"}
-          </button>
+          </Button>
         </div>
       </div>
 
       <FeedbackSection result={result} />
-    </section>
+    </Card>
   );
 }

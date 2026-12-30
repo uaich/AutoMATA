@@ -15,6 +15,7 @@ import { loadSolvedIds } from "@/lib/grader";
 import { getFirstName } from "@/lib/onboarding";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import { CourseThumbnail } from "./CourseThumbnail";
+import { Input } from "./ui/Input";
 
 interface DashboardPageProps {
   userFullName?: string;
@@ -178,7 +179,7 @@ export function DashboardPage({
   const showingMyLearning = view === "my-learning";
 
   return (
-    <div className="font-landing min-h-svh bg-[#090A0E] text-[#F5F1E8]">
+    <div className="min-h-svh bg-[#0B0C0F] text-[#F5F1E8]">
       <div className="mx-auto w-full max-w-[1380px] px-5 pt-4 pb-16 sm:px-8 sm:pt-6 sm:pb-20 lg:px-10 lg:pb-24">
         {/* Quiet utility bar preserving navigation to / and Sign out */}
         <header className="flex min-h-[44px] items-center justify-between gap-4 pb-5 sm:pb-7">
@@ -217,19 +218,19 @@ export function DashboardPage({
           aria-label="Course search and learning controls"
           className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 lg:gap-7"
         >
-          <div className="flex h-[52px] min-h-[52px] w-full shrink-0 items-center gap-3 rounded-xl bg-[#171A22] px-4 transition-colors hover:bg-[#1D202A] focus-within:bg-[#232734] sm:w-auto sm:flex-1">
+          <div className="flex h-11 min-h-11 w-full shrink-0 items-center gap-3 rounded-lg border border-[#292A2E] bg-[#101114] px-3 sm:w-auto sm:flex-1">
             <SearchIcon />
             <label htmlFor="dashboard-search" className="sr-only">
               Search courses
             </label>
-            <input
+            <Input
               ref={searchInputRef}
               id="dashboard-search"
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="What do you want?"
-              className="automata-input h-full min-w-0 flex-1 bg-transparent text-[15px] text-[#F5F1E8] placeholder:text-[#9DA3B2] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+              className="automata-input h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-[15px] placeholder:text-[#85868B] focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
               <button
@@ -261,10 +262,10 @@ export function DashboardPage({
             onClick={() =>
               setView((prev) => (prev === "my-learning" ? "all" : "my-learning"))
             }
-            className={`inline-flex h-[52px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 px-7 text-[15px] font-semibold text-[#090A0E] transition-colors sm:min-w-[204px] ${
+            className={`ui-button h-11 shrink-0 rounded-lg px-6 text-[14px] sm:min-w-[180px] ${
               showingMyLearning
-                ? "bg-[#BEC3CC] hover:bg-[#ACB2BD]"
-                : "bg-[#D8DBE0] hover:bg-[#BEC3CC] active:bg-[#ACB2BD]"
+                ? "ui-button-secondary"
+                : "ui-button-primary"
             }`}
           >
             <span>My learning</span>
@@ -335,8 +336,14 @@ export function DashboardPage({
           </div>
         )}
 
-        {/* 4x2 Course Grid matching assets/designs/Dashboard.png */}
+        {/* Course catalog */}
         <main className={showingMyLearning || query.trim() ? "mt-5" : "mt-10 sm:mt-14"}>
+          {!showingMyLearning && !query.trim() && (
+            <div className="mb-5 flex items-end justify-between border-b border-[#292A2E] pb-3">
+              <h1 className="text-lg font-semibold tracking-tight text-[#F1F1EF]">Course catalog</h1>
+              <span className="text-xs text-[#85868B]">{visibleCourses.length} courses</span>
+            </div>
+          )}
           {visibleCourses.length > 0 ? (
             <div
               aria-label="Course catalog"
@@ -354,7 +361,7 @@ export function DashboardPage({
                 return (
                   <article
                     key={course.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl bg-[#13161E] transition-colors hover:bg-[#191D28]"
+                    className="group flex flex-col overflow-hidden rounded-xl border border-[#292A2E] bg-[#121316] transition-colors hover:border-[#414247] hover:bg-[#17181B]"
                   >
                     {isLive && course.href ? (
                       <Link

@@ -2,10 +2,10 @@
 
 :root {
   color-scheme: dark;
-  --bg-obsidian: #090a0e;
-  --surface-primary: #11131a;
-  --surface-elevated: #161923;
-  --border-hairline: #232736;
+  --bg-obsidian: #0b0c0f;
+  --surface-primary: #121316;
+  --surface-elevated: #191a1e;
+  --border-hairline: #292a2e;
   --ink-primary: #f3f4f6;
   --ink-parchment: #f5f1e8;
   --ink-muted: #8e96ab;
@@ -34,8 +34,42 @@ body {
 }
 
 .automata-input:focus-visible {
-  outline: none;
+  outline: 2px solid rgba(200, 168, 90, 0.72);
+  outline-offset: 1px;
 }
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.ui-button:disabled { cursor: not-allowed; opacity: 0.5; }
+.ui-button-primary { background: #d5d6d8; color: #111214; }
+.ui-button-primary:hover:not(:disabled) { background: #eeeeef; }
+.ui-button-secondary { border-color: var(--border-hairline); background: var(--surface-elevated); color: var(--ink-primary); }
+.ui-button-secondary:hover:not(:disabled) { background: #222328; }
+.ui-button-ghost { background: transparent; color: var(--ink-muted); }
+.ui-button-ghost:hover:not(:disabled) { background: #1b1c20; color: var(--ink-primary); }
+
+.ui-input {
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  background: #101114;
+  color: var(--ink-primary);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.ui-input:focus-visible { outline: 2px solid rgba(200, 168, 90, 0.72); outline-offset: 1px; }
+.ui-card { border: 1px solid var(--border-hairline); border-radius: 0.75rem; background: var(--surface-primary); }
 
 math-field.automata-mathfield {
   display: block;
@@ -48,7 +82,7 @@ math-field.automata-mathfield {
   color: var(--ink-primary);
   font-size: 1.25rem;
   line-height: 1.5;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease;
   --caret-color: #dfc278;
   --selection-background-color: rgba(200, 168, 90, 0.28);
   --selection-color: #f3f4f6;
@@ -58,9 +92,10 @@ math-field.automata-mathfield {
 }
 
 math-field.automata-mathfield:focus-within {
-  outline: none;
   border-color: var(--gold-accent);
-  box-shadow: 0 0 0 3px rgba(200, 168, 90, 0.2);
+  box-shadow: none;
+  outline: 1px solid rgba(200, 168, 90, 0.72);
+  outline-offset: 0;
 }
 
 math-field.automata-mathfield::part(virtual-keyboard-toggle) {

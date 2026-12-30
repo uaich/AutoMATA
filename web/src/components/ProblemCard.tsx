@@ -2,6 +2,7 @@
 
 import type { AnswerType, Problem } from "@/types/problem";
 import { KatexRenderer } from "./KatexRenderer";
+import { Card } from "./ui/Card";
 
 const FORMAT_LABELS: Record<AnswerType, string> = {
   expression: "Expression",
@@ -19,7 +20,7 @@ export function ProblemCard({ problem, index, solved }: ProblemCardProps) {
   const num = String(index + 1).padStart(2, "0");
 
   return (
-    <section className="rounded-xl border border-[#232736] bg-[#11131A] p-6">
+    <Card className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5 text-xs">
@@ -47,6 +48,6 @@ export function ProblemCard({ problem, index, solved }: ProblemCardProps) {
       <div className="mt-5 rounded-lg border border-[#232736] bg-[#090A0E] px-5 py-5 text-base text-[#F3F4F6]">
         <KatexRenderer latex={problem.promptLatex} displayMode />
       </div>
-    </section>
+    </Card>
   );
 }

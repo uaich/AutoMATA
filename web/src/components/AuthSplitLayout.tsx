@@ -71,7 +71,7 @@ export function AuthSplitLayout({
         {/* Right borderless architectural library panel */}
         <aside
           aria-label="AutoMATA library hall"
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#11131A] sm:aspect-[16/9] lg:aspect-auto lg:min-h-full lg:rounded-3xl"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#292A2E] bg-[#121316] sm:aspect-[16/9] lg:aspect-auto lg:min-h-full"
         >
           <Image
             src={imageSrc}

@@ -133,7 +133,7 @@ export function LandingPage({ problems }: LandingPageProps) {
             <Link
               href="/dashboard"
               aria-label="Explore AutoMATA courses"
-              className="inline-flex h-[52px] min-w-[216px] items-center justify-center rounded-xl border-0 bg-[#D8DBE0]/65 px-10 text-base font-medium tracking-[0.04em] text-[#090A0E] backdrop-blur-[2px] transition-colors duration-150 hover:bg-[#B6BBC5]/78 active:bg-[#A2A8B4]/84 sm:min-w-[252px] sm:text-[17px]"
+              className="inline-flex h-12 min-w-[216px] items-center justify-center rounded-lg border border-white/50 bg-[#E3E3E1] px-10 text-base font-medium text-[#111214] transition-colors duration-150 hover:bg-white active:bg-[#D0D0CE] sm:min-w-[252px] sm:text-[17px]"
             >
               Explore
             </Link>
@@ -185,7 +185,7 @@ export function LandingPage({ problems }: LandingPageProps) {
             {CAPABILITIES.map((item) => (
               <article
                 key={item.index}
-                className="flex flex-col justify-between rounded-xl bg-[#13161E] p-6"
+                className="flex flex-col justify-between rounded-xl border border-[#292A2E] bg-[#121316] p-6"
               >
                 <div>
                   <span className="font-mono text-xs text-[#9DA3B2]">{item.index}</span>
