@@ -12,6 +12,9 @@ describe("route protection policy", () => {
   it("classifies protected, onboarding, and auth-only routes accurately", () => {
     expect(isProtectedRoute("/dashboard")).toBe(true);
     expect(isProtectedRoute("/dashboard/settings")).toBe(true);
+    expect(isProtectedRoute("/courses")).toBe(true);
+    expect(isProtectedRoute("/courses/create")).toBe(true);
+    expect(isProtectedRoute("/create-course")).toBe(true);
     expect(isProtectedRoute("/practice")).toBe(true);
     expect(isProtectedRoute("/practice/ma261")).toBe(true);
     expect(isProtectedRoute("/onboarding")).toBe(true);
@@ -40,6 +43,12 @@ describe("route protection policy", () => {
 
   it("redirects unauthenticated visitors on protected routes to /signin with preserved next path", () => {
     expect(getRouteRedirect("/dashboard", "", false)).toBe("/signin?next=%2Fdashboard");
+    expect(getRouteRedirect("/courses/create", "", false)).toBe(
+      "/signin?next=%2Fcourses%2Fcreate",
+    );
+    expect(getRouteRedirect("/create-course", "", false)).toBe(
+      "/signin?next=%2Fcreate-course",
+    );
     expect(getRouteRedirect("/practice", "", false)).toBe("/signin?next=%2Fpractice");
     expect(
       getRouteRedirect("/practice", "?problem=ma261-02-gradient-vector", false),
@@ -108,6 +117,9 @@ describe("route protection policy", () => {
 
     // Default /dashboard redirects cleanly to /onboarding without redundant next param.
     expect(getRouteRedirect("/dashboard", "", true, false)).toBe("/onboarding");
+    expect(getRouteRedirect("/courses/create", "", true, false)).toBe(
+      "/onboarding?next=%2Fcourses%2Fcreate",
+    );
 
     // Explicit /practice deep links redirect to /onboarding while preserving next path.
     expect(getRouteRedirect("/practice", "", true, false)).toBe(

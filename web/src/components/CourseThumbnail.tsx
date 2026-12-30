@@ -5,6 +5,8 @@ interface CourseThumbnailProps {
   code: string;
   statusLabel: string;
   isLive: boolean;
+  thumbnailUrl?: string | null;
+  title?: string;
 }
 
 function CalcGradientArt() {
@@ -71,6 +73,30 @@ function CalcIntegralArt() {
   );
 }
 
+function CustomCourseFallbackArt({ label }: { label: string }) {
+  return (
+    <div className="relative flex h-full w-full items-end bg-[#0F1219] p-4">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 320 180"
+        className="absolute inset-0 h-full w-full"
+        fill="none"
+      >
+        <path d="M36 144h248" stroke="#232838" strokeWidth="1" />
+        <path d="M36 108h248" stroke="#1D2230" strokeWidth="1" />
+        <path d="M36 72h248" stroke="#1D2230" strokeWidth="1" />
+        <rect x="40" y="54" width="68" height="44" rx="8" stroke="#364059" strokeWidth="1.2" />
+        <path d="M126 66h120" stroke="#364059" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M126 84h84" stroke="#2A3144" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="74" cy="76" r="10" stroke="#C8A85A" strokeOpacity="0.6" strokeWidth="1.2" />
+      </svg>
+      <span className="relative truncate font-mono text-xs text-[#DFC278]">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 function CodePlate({ lines }: { lines: readonly string[] }) {
   return (
     <div className="flex h-full w-full items-end bg-[#0F1219] px-4 pt-9 pb-3">
@@ -91,7 +117,7 @@ function CodePlate({ lines }: { lines: readonly string[] }) {
 }
 
 const CODE_SNIPPETS: Record<
-  Exclude<CoursePreviewKind, "calc-gradient" | "calc-integral">,
+  Exclude<CoursePreviewKind, "calc-gradient" | "calc-integral" | "custom">,
   readonly string[]
 > = {
   "java-oop": [
@@ -143,24 +169,47 @@ export function CourseThumbnail({
   code,
   statusLabel,
   isLive,
+  thumbnailUrl,
+  title,
 }: CourseThumbnailProps) {
+  const hasCustomImage = typeof thumbnailUrl === "string" && thumbnailUrl.length > 0;
+
   return (
     <div className="relative aspect-[16/10] min-h-[148px] w-full overflow-hidden bg-[#0F1219]">
-      {previewKind === "calc-gradient" ? (
+      {hasCustomImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={thumbnailUrl}
+          alt={title ? `${title} thumbnail` : "Course thumbnail"}
+          className="h-full w-full object-cover object-center"
+        />
+      ) : previewKind === "calc-gradient" ? (
         <CalcGradientArt />
       ) : previewKind === "calc-integral" ? (
         <CalcIntegralArt />
+      ) : previewKind === "custom" ? (
+        <CustomCourseFallbackArt label={title ?? "Community Course"} />
       ) : (
         <CodePlate lines={CODE_SNIPPETS[previewKind]} />
       )}
 
       <div className="pointer-events-none absolute top-3 right-3 left-3 flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] tracking-[0.14em] text-[#9DA3B2] uppercase">
+        <span
+          className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
+            hasCustomImage
+              ? "rounded bg-[#090A0E]/80 px-2 py-0.5 text-[#F5F1E8]"
+              : "text-[#9DA3B2]"
+          }`}
+        >
           {code}
         </span>
         <span
           className={`font-mono text-[10px] tracking-[0.12em] uppercase ${
-            isLive ? "text-[#DFC278]" : "text-[#6F778D]"
+            hasCustomImage
+              ? "rounded bg-[#090A0E]/80 px-2 py-0.5 text-[#DFC278]"
+              : isLive
+                ? "text-[#DFC278]"
+                : "text-[#6F778D]"
           }`}
         >
           {statusLabel}

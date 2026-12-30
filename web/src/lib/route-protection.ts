@@ -6,6 +6,8 @@ export const ONBOARDING_ROUTE = "/onboarding";
 export const PROTECTED_ROUTE_PREFIXES = [
   HOME_ROUTE,
   "/practice",
+  "/courses",
+  "/create-course",
   ONBOARDING_ROUTE,
 ] as const;
 

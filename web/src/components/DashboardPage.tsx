@@ -20,6 +20,7 @@ interface DashboardPageProps {
   userFullName?: string;
   userEmail?: string;
   totalMa261Problems: number;
+  createdCourses?: Course[];
 }
 
 type DashboardView = "all" | "my-learning";
@@ -63,6 +64,7 @@ export function DashboardPage({
   userFullName,
   userEmail,
   totalMa261Problems,
+  createdCourses = [],
 }: DashboardPageProps) {
   const router = useRouter();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -73,10 +75,16 @@ export function DashboardPage({
   const [hydrated, setHydrated] = useState(false);
   const [previewCourse, setPreviewCourse] = useState<Course | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [createdBannerTitle, setCreatedBannerTitle] = useState<string | null>(null);
 
   useEffect(() => {
     setSavedIds(loadSavedCourseIds());
     setSolvedCount(loadSolvedIds().size);
+    const params = new URLSearchParams(window.location.search);
+    const createdParam = params.get("created")?.trim();
+    if (createdParam) {
+      setCreatedBannerTitle(createdParam);
+    }
     setHydrated(true);
   }, []);
 
@@ -121,15 +129,20 @@ export function DashboardPage({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [previewCourse, query]);
 
+  const allCourses = useMemo(
+    () => [...createdCourses, ...COURSES],
+    [createdCourses],
+  );
+
   const myLearningCourses = useMemo(
-    () => getMyLearningCourses(COURSES, savedIds, solvedCount),
-    [savedIds, solvedCount],
+    () => getMyLearningCourses(allCourses, savedIds, solvedCount),
+    [allCourses, savedIds, solvedCount],
   );
 
   const visibleCourses = useMemo(() => {
-    const base = view === "my-learning" ? myLearningCourses : COURSES;
+    const base = view === "my-learning" ? myLearningCourses : allCourses;
     return filterCourses(base, query);
-  }, [view, myLearningCourses, query]);
+  }, [view, myLearningCourses, allCourses, query]);
 
   const firstName = getFirstName(userFullName);
   const displayIdentity = firstName || userEmail || "";
@@ -176,9 +189,15 @@ export function DashboardPage({
             AUTOMATA
           </Link>
 
-          <div className="flex items-center gap-4 text-xs sm:text-sm">
+          <div className="flex items-center gap-3 text-xs sm:gap-5 sm:text-sm">
+            <Link
+              href="/courses/create"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap font-medium text-[#D8DBE0] transition-colors hover:text-white"
+            >
+              Create course
+            </Link>
             {displayIdentity && (
-              <span className="max-w-[180px] truncate text-[#9DA3B2] sm:max-w-[260px]">
+              <span className="hidden max-w-[180px] truncate text-[#9DA3B2] sm:inline sm:max-w-[260px]">
                 {firstName ? `Hi, ${firstName}` : displayIdentity}
               </span>
             )}
@@ -257,6 +276,38 @@ export function DashboardPage({
           </button>
         </section>
 
+        {createdBannerTitle && (
+          <div
+            role="status"
+            className="mt-5 flex items-center justify-between gap-4 rounded-xl bg-[#12261E] px-4 py-3 text-sm text-emerald-300"
+          >
+            <p className="min-w-0">
+              Created <span className="font-semibold text-[#F5F1E8]">&ldquo;{createdBannerTitle}&rdquo;</span>{" "}
+              and added it to your dashboard.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setCreatedBannerTitle(null);
+                router.replace("/dashboard");
+              }}
+              aria-label="Dismiss notification"
+              className="-my-1 -mr-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-emerald-300 transition-colors hover:text-white"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+              >
+                <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        )}
+
         {/* Active view indicator when filtering or inside My learning */}
         {(showingMyLearning || query.trim()) && (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#9DA3B2]">
@@ -315,6 +366,8 @@ export function DashboardPage({
                           code={course.code}
                           statusLabel={statusLabel}
                           isLive
+                          thumbnailUrl={course.thumbnailUrl}
+                          title={course.title}
                         />
                         <div aria-hidden="true" className="h-px w-full bg-[#2A2F3F]" />
                         <div className="flex flex-1 flex-col justify-between px-4 pt-3.5 pb-1">
@@ -339,6 +392,8 @@ export function DashboardPage({
                           code={course.code}
                           statusLabel={statusLabel}
                           isLive={false}
+                          thumbnailUrl={course.thumbnailUrl}
+                          title={course.title}
                         />
                         <div aria-hidden="true" className="h-px w-full bg-[#2A2F3F]" />
                         <div className="flex flex-1 flex-col justify-between px-4 pt-3.5 pb-1">
@@ -436,8 +491,10 @@ export function DashboardPage({
             <CourseThumbnail
               previewKind={previewCourse.previewKind}
               code={previewCourse.code}
-              statusLabel="Coming soon"
+              statusLabel={previewCourse.isUserCreated ? "Created" : "Coming soon"}
               isLive={false}
+              thumbnailUrl={previewCourse.thumbnailUrl}
+              title={previewCourse.title}
             />
             <div aria-hidden="true" className="h-px w-full bg-[#2A2F3F]" />
             <div className="p-6">

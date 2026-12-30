@@ -1,4 +1,4 @@
-export type CourseSubject = "calculus" | "java" | "python";
+export type CourseSubject = "calculus" | "java" | "python" | "custom";
 
 export type CourseStatus = "live" | "coming-soon";
 
@@ -10,7 +10,8 @@ export type CoursePreviewKind =
   | "python-core"
   | "python-sympy"
   | "python-numpy"
-  | "python-async";
+  | "python-async"
+  | "custom";
 
 export interface Course {
   id: string;
@@ -22,6 +23,9 @@ export interface Course {
   status: CourseStatus;
   href: string | null;
   previewKind: CoursePreviewKind;
+  thumbnailUrl?: string | null;
+  difficulty?: "beginner" | "intermediate" | "advanced";
+  isUserCreated?: boolean;
   description: string;
   topics: string[];
   keywords: string[];
