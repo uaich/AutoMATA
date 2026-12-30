@@ -8,6 +8,7 @@ export const PROTECTED_ROUTE_PREFIXES = [
   "/practice",
   "/courses",
   "/create-course",
+  "/creator",
   ONBOARDING_ROUTE,
 ] as const;
 

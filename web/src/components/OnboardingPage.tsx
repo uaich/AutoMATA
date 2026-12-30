@@ -237,19 +237,9 @@ export function OnboardingPage({
       imageAlt="Gothic collegiate reading hall with vaulted timber ceilings, stained glass windows, hanging bronze chandeliers, and wooden study tables"
       eyebrow={
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#C8A85A]/30 bg-[#161923] px-3 py-1 text-xs font-medium text-[#DFC278]">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-[#DFC278]"
-              />
-              <span>Just 4 quick questions</span>
-            </span>
-
-            <span className="font-mono text-xs tracking-[0.12em] text-[#A1A6B3] uppercase">
-              Question {currentQuestion.step} of {TOTAL_STEPS}
-            </span>
-          </div>
+          <span className="text-xs font-normal text-[#A1A6B3]">
+            {currentQuestion.step} of {TOTAL_STEPS}
+          </span>
 
           <div
             role="progressbar"
@@ -258,7 +248,7 @@ export function OnboardingPage({
             aria-valuemax={TOTAL_STEPS}
             aria-valuenow={currentQuestion.step}
             aria-valuetext={`Question ${currentQuestion.step} of ${TOTAL_STEPS}`}
-            className="mt-3 grid grid-cols-4 gap-2"
+            className="mt-2.5 grid grid-cols-4 gap-2"
           >
             {ONBOARDING_QUESTIONS.map((item, idx) => {
               const isCompleted = idx < stepIndex;

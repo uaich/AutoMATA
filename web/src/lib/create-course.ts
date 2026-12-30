@@ -272,7 +272,7 @@ export function mapCreatedCourseToCatalogCourse(
     id: record.id,
     code: difficultyLabel.toUpperCase(),
     title: record.title,
-    subtitle: `${difficultyLabel} · Community course`,
+    subtitle: `${difficultyLabel} community course`,
     instructor: record.creator_name || "AutoMATA Creator",
     subject: "custom",
     status: "coming-soon",

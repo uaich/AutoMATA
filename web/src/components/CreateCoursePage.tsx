@@ -40,7 +40,11 @@ function ImageFrameIcon() {
   );
 }
 
-export function CreateCoursePage() {
+interface CreateCoursePageProps {
+  returnTo?: "/dashboard" | "/creator";
+}
+
+export function CreateCoursePage({ returnTo = "/dashboard" }: CreateCoursePageProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const titleRef = useRef<HTMLInputElement | null>(null);
@@ -195,7 +199,7 @@ export function CreateCoursePage() {
       saveSavedCourseIds(saved);
 
       const params = new URLSearchParams({ created: body.course.title });
-      router.push(`/dashboard?${params.toString()}`);
+      router.push(`${returnTo}?${params.toString()}`);
       router.refresh();
     } catch {
       setError({
@@ -218,8 +222,12 @@ export function CreateCoursePage() {
         {/* Top-left back arrow matching assets/designs/createcourse.png */}
         <header className="mb-6 flex min-h-[44px] items-center justify-between gap-4 sm:mb-8">
           <Link
-            href="/dashboard"
-            aria-label="Back to dashboard"
+            href={returnTo}
+            aria-label={
+              returnTo === "/creator"
+                ? "Back to creator dashboard"
+                : "Back to dashboard"
+            }
             className="group -ml-2 inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-lg px-2 text-[#D1D5DB] transition-colors hover:text-white"
           >
             <svg

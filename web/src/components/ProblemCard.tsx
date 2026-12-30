@@ -20,32 +20,36 @@ export function ProblemCard({ problem, index, solved }: ProblemCardProps) {
   const num = String(index + 1).padStart(2, "0");
 
   return (
-    <Card className="p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5 text-xs">
-            <span className="font-mono font-medium text-[#DFC278]">Problem {num}</span>
-            <span className="text-[#232736]">/</span>
-            <span className="text-[#8E96AB]">{problem.topic}</span>
-          </div>
-          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#F3F4F6]">
-            {problem.title}
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-2">
+    <Card className="border-transparent p-5 sm:p-6">
+      <div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-normal text-[#8E96AB]">
+          <span className="font-mono text-[#D5D6D8]">Problem {num}</span>
+          <span>{problem.topic}</span>
+          <span>{FORMAT_LABELS[problem.answerType]}</span>
           {solved && (
-            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
-              Solved
+            <span className="inline-flex items-center gap-1 text-emerald-300">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-3.5 w-3.5"
+              >
+                <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+              </svg>
+              <span>Solved</span>
             </span>
           )}
-          <span className="rounded-full border border-[#C8A85A]/40 bg-[#C8A85A]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#DFC278]">
-            {FORMAT_LABELS[problem.answerType]}
-          </span>
         </div>
+        <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#F3F4F6]">
+          {problem.title}
+        </h2>
       </div>
 
-      <div className="mt-5 rounded-lg border border-[#232736] bg-[#090A0E] px-5 py-5 text-base text-[#F3F4F6]">
+      <div className="mt-5 rounded-lg bg-[#090A0E] px-5 py-5 text-base text-[#F3F4F6]">
         <KatexRenderer latex={problem.promptLatex} displayMode />
       </div>
     </Card>

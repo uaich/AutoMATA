@@ -166,9 +166,6 @@ const CODE_SNIPPETS: Record<
 
 export function CourseThumbnail({
   previewKind,
-  code,
-  statusLabel,
-  isLive,
   thumbnailUrl,
   title,
 }: CourseThumbnailProps) {
@@ -192,29 +189,6 @@ export function CourseThumbnail({
       ) : (
         <CodePlate lines={CODE_SNIPPETS[previewKind]} />
       )}
-
-      <div className="pointer-events-none absolute top-3 right-3 left-3 flex items-center justify-between gap-2">
-        <span
-          className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
-            hasCustomImage
-              ? "rounded bg-[#090A0E]/80 px-2 py-0.5 text-[#F5F1E8]"
-              : "text-[#9DA3B2]"
-          }`}
-        >
-          {code}
-        </span>
-        <span
-          className={`font-mono text-[10px] tracking-[0.12em] uppercase ${
-            hasCustomImage
-              ? "rounded bg-[#090A0E]/80 px-2 py-0.5 text-[#DFC278]"
-              : isLive
-                ? "text-[#DFC278]"
-                : "text-[#6F778D]"
-          }`}
-        >
-          {statusLabel}
-        </span>
-      </div>
     </div>
   );
 }

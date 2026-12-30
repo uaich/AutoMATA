@@ -48,16 +48,16 @@ export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarPr
         <div>
           <Link
             href="/dashboard"
-            className="group inline-flex items-center gap-2.5 rounded-md transition-opacity hover:opacity-90"
+            className="group inline-flex items-center gap-2 rounded-md transition-opacity hover:opacity-90"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#C8A85A]/40 bg-[#C8A85A]/10 font-mono text-xs font-semibold text-[#DFC278]">
+            <span className="font-mono text-base font-normal text-[#DFC278]">
               ∇
             </span>
             <div>
               <h1 className="text-sm font-semibold tracking-tight text-[#F3F4F6] group-hover:text-[#DFC278] transition-colors">
                 AutoMATA
               </h1>
-              <p className="text-xs text-[#8E96AB]">Purdue MA 261 · Exam Practice</p>
+              <p className="text-xs text-[#8E96AB]">Purdue MA 261 Exam Practice</p>
             </div>
           </Link>
         </div>
@@ -114,10 +114,8 @@ export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarPr
               <span
                 aria-label={isSolved ? "Solved" : "Unsolved"}
                 title={isSolved ? "Solved" : "Unsolved"}
-                className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] ${
-                  isSolved
-                    ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-400"
-                    : "border-[#232736] bg-transparent text-transparent"
+                className={`mt-1 shrink-0 text-xs ${
+                  isSolved ? "text-emerald-300/90" : "text-transparent"
                 }`}
               >
                 ✓
@@ -131,9 +129,6 @@ export function Sidebar({ problems, selectedId, solvedIds, onSelect }: SidebarPr
         {user ? (
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-mono text-[10px] tracking-[0.14em] text-[#8E96AB] uppercase">
-                Signed in
-              </p>
               <p
                 className="truncate text-xs font-medium text-[#F3F4F6]"
                 title={

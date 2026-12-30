@@ -15,7 +15,6 @@ import { loadSolvedIds } from "@/lib/grader";
 import { getFirstName } from "@/lib/onboarding";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import { CourseThumbnail } from "./CourseThumbnail";
-import { Input } from "./ui/Input";
 
 interface DashboardPageProps {
   userFullName?: string;
@@ -24,7 +23,7 @@ interface DashboardPageProps {
   createdCourses?: Course[];
 }
 
-type DashboardView = "all" | "my-learning";
+type DashboardView = "all" | "my-learning" | "ideas-lab";
 
 function SearchIcon() {
   return (
@@ -57,6 +56,19 @@ function BookmarkIcon({ saved }: { saved: boolean }) {
       className="h-[16px] w-[16px]"
     >
       <path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5v16l-6-3.75L6 20.5v-16Z" />
+    </svg>
+  );
+}
+
+function StatusDotIcon({ live }: { live: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 12 12"
+      fill="currentColor"
+      className={`h-2 w-2 shrink-0 ${live ? "text-[#DFC278]" : "text-[#6F778D]"}`}
+    >
+      <circle cx="6" cy="6" r="4" />
     </svg>
   );
 }
@@ -177,6 +189,12 @@ export function DashboardPage({
   }
 
   const showingMyLearning = view === "my-learning";
+  const showingIdeasLab = view === "ideas-lab";
+  const greetingText = firstName
+    ? `Hi, ${firstName}`
+    : displayIdentity
+      ? `Hi, ${displayIdentity}`
+      : "";
 
   return (
     <div className="min-h-svh bg-[#0B0C0F] text-[#F5F1E8]">
@@ -190,47 +208,39 @@ export function DashboardPage({
             AUTOMATA
           </Link>
 
-          <div className="flex items-center gap-3 text-xs sm:gap-5 sm:text-sm">
-            <Link
-              href="/courses/create"
-              className="inline-flex min-h-[44px] items-center whitespace-nowrap font-medium text-[#D8DBE0] transition-colors hover:text-white"
-            >
-              Create course
-            </Link>
-            {displayIdentity && (
-              <span className="hidden max-w-[180px] truncate text-[#9DA3B2] sm:inline sm:max-w-[260px]">
-                {firstName ? `Hi, ${firstName}` : displayIdentity}
-              </span>
-            )}
-            <button
-              type="button"
-              disabled={signingOut}
-              onClick={() => void handleSignOut()}
-              className="inline-flex min-h-[44px] cursor-pointer items-center whitespace-nowrap font-medium text-[#D1D5DB] transition-colors hover:text-white disabled:opacity-60"
-            >
-              {signingOut ? "Signing out..." : "Sign out"}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={() => void handleSignOut()}
+            className="inline-flex min-h-[44px] cursor-pointer items-center whitespace-nowrap text-xs font-medium text-[#D1D5DB] transition-colors hover:text-white disabled:opacity-60 sm:text-sm"
+          >
+            {signingOut ? "Signing out..." : "Sign out"}
+          </button>
         </header>
 
-        {/* Primary top bar matching assets/designs/Dashboard.png */}
+        {/* Shortened searchbar with Ideas Lab, Creator, and My learning controls */}
         <section
-          aria-label="Course search and learning controls"
-          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 lg:gap-7"
+          aria-label="Course search and workspace navigation"
+          className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-5"
         >
-          <div className="flex h-11 min-h-11 w-full shrink-0 items-center gap-3 rounded-lg border border-[#292A2E] bg-[#101114] px-3 sm:w-auto sm:flex-1">
+          <div className="flex h-11 min-h-11 w-full shrink-0 items-center gap-3 rounded-lg border border-[#292A2E] bg-[#101114] px-3 md:max-w-[300px] md:flex-1 lg:max-w-[420px] xl:max-w-[480px]">
             <SearchIcon />
             <label htmlFor="dashboard-search" className="sr-only">
               Search courses
             </label>
-            <Input
+            <input
               ref={searchInputRef}
               id="dashboard-search"
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                if (view === "ideas-lab" && event.target.value.trim()) {
+                  setView("all");
+                }
+              }}
               placeholder="What do you want?"
-              className="automata-input h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-[15px] placeholder:text-[#85868B] focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+              className="automata-input h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-[15px] text-[#F3F4F6] placeholder:text-[#85868B] focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
               <button
@@ -256,26 +266,59 @@ export function DashboardPage({
             )}
           </div>
 
-          <button
-            type="button"
-            aria-pressed={showingMyLearning}
-            onClick={() =>
-              setView((prev) => (prev === "my-learning" ? "all" : "my-learning"))
-            }
-            className={`ui-button h-11 shrink-0 rounded-lg px-6 text-[14px] sm:min-w-[180px] ${
-              showingMyLearning
-                ? "ui-button-secondary"
-                : "ui-button-primary"
-            }`}
+          <nav
+            aria-label="Dashboard tabs"
+            className="flex w-full shrink-0 items-center gap-2 md:w-auto lg:gap-2.5"
           >
-            <span>My learning</span>
-            {hydrated && myLearningCourses.length > 0 && (
-              <span className="font-mono text-xs text-[#232736]">
-                ({myLearningCourses.length})
-              </span>
-            )}
-          </button>
+            <button
+              type="button"
+              aria-pressed={showingIdeasLab}
+              onClick={() =>
+                setView((prev) => (prev === "ideas-lab" ? "all" : "ideas-lab"))
+              }
+              className={`ui-button h-11 min-h-11 flex-1 whitespace-nowrap rounded-lg px-2.5 text-[13px] sm:px-5 sm:text-[14px] md:flex-none md:min-w-[116px] ${
+                showingIdeasLab ? "ui-button-primary" : "ui-button-secondary"
+              }`}
+            >
+              Ideas Lab
+            </button>
+
+            <Link
+              href="/creator"
+              className="ui-button ui-button-secondary h-11 min-h-11 flex-1 whitespace-nowrap rounded-lg px-2.5 text-[13px] sm:px-5 sm:text-[14px] md:flex-none md:min-w-[104px]"
+            >
+              Creator
+            </Link>
+
+            <button
+              type="button"
+              aria-pressed={showingMyLearning}
+              onClick={() =>
+                setView((prev) => (prev === "my-learning" ? "all" : "my-learning"))
+              }
+              className={`ui-button h-11 min-h-11 flex-1 whitespace-nowrap rounded-lg px-2.5 text-[13px] sm:px-5 sm:text-[14px] md:flex-none md:min-w-[132px] ${
+                showingMyLearning ? "ui-button-primary" : "ui-button-secondary"
+              }`}
+            >
+              My learning
+            </button>
+          </nav>
         </section>
+
+        {/* Larger greeting positioned directly below the searchbar */}
+        {greetingText && (
+          <div className="mt-7 sm:mt-9">
+            <h1
+              className={`font-semibold text-[#F5F1E8] ${
+                firstName
+                  ? "text-[30px] leading-[1.15] tracking-[-0.025em] sm:text-[36px] lg:text-[42px]"
+                  : "break-all text-[22px] leading-[1.2] tracking-[-0.015em] sm:text-[26px]"
+              }`}
+            >
+              {greetingText}
+            </h1>
+          </div>
+        )}
 
         {createdBannerTitle && (
           <div
@@ -311,7 +354,7 @@ export function DashboardPage({
 
         {/* Active view indicator when filtering or inside My learning */}
         {(showingMyLearning || query.trim()) && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#9DA3B2]">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#9DA3B2]">
             <p>
               {showingMyLearning ? "My learning" : "Search results"}
               {query.trim() ? (
@@ -319,9 +362,11 @@ export function DashboardPage({
                   {" "}
                   for <span className="text-[#F5F1E8]">&ldquo;{query.trim()}&rdquo;</span>
                 </>
-              ) : null}{" "}
-              · {visibleCourses.length}{" "}
-              {visibleCourses.length === 1 ? "course" : "courses"}
+              ) : null}
+              <span className="ml-3 text-[#7D8496]">
+                {visibleCourses.length}{" "}
+                {visibleCourses.length === 1 ? "course" : "courses"}
+              </span>
             </p>
             <button
               type="button"
@@ -336,18 +381,60 @@ export function DashboardPage({
           </div>
         )}
 
-        {/* Course catalog */}
-        <main className={showingMyLearning || query.trim() ? "mt-5" : "mt-10 sm:mt-14"}>
-          {!showingMyLearning && !query.trim() && (
-            <div className="mb-5 flex items-end justify-between border-b border-[#292A2E] pb-3">
-              <h1 className="text-lg font-semibold tracking-tight text-[#F1F1EF]">Course catalog</h1>
-              <span className="text-xs text-[#85868B]">{visibleCourses.length} courses</span>
-            </div>
-          )}
-          {visibleCourses.length > 0 ? (
+        {/* Course catalog or Ideas Lab view */}
+        <main className={showingMyLearning || query.trim() ? "mt-5" : "mt-8 sm:mt-10"}>
+          {showingIdeasLab ? (
+            <section
+              aria-labelledby="ideas-lab-heading"
+              className="rounded-xl bg-[#121316] px-6 py-12 sm:px-10 sm:py-14"
+            >
+              <h2
+                id="ideas-lab-heading"
+                className="text-2xl leading-[1.2] font-semibold tracking-[-0.02em] text-[#F5F1E8] sm:text-3xl"
+              >
+                Ideas Lab
+              </h2>
+              <p className="mt-3 max-w-xl text-[15px] leading-[1.68] text-[#9DA3B2]">
+                Sketch course concepts and problem ideas here, or jump directly into Creator to outline intended learners, curriculum, pricing, and automations.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/creator"
+                  className="ui-button ui-button-primary h-11 min-h-11 rounded-lg px-5 text-sm font-semibold"
+                >
+                  Open Creator
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setView("all")}
+                  className="ui-button ui-button-secondary h-11 min-h-11 rounded-lg px-5 text-sm"
+                >
+                  Show all courses
+                </button>
+              </div>
+            </section>
+          ) : (
+            <>
+              {!showingMyLearning && !query.trim() && (
+                <div className="mb-6 flex items-baseline gap-3 border-b border-[#292A2E]/70 pb-3">
+                  {greetingText ? (
+                    <h2 className="text-lg font-semibold tracking-tight text-[#F1F1EF]">
+                      Course catalog
+                    </h2>
+                  ) : (
+                    <h1 className="text-lg font-semibold tracking-tight text-[#F1F1EF]">
+                      Course catalog
+                    </h1>
+                  )}
+                  <span className="text-xs font-normal text-[#8E96AB]">
+                    {visibleCourses.length} courses
+                  </span>
+                </div>
+              )}
+              {visibleCourses.length > 0 ? (
             <div
               aria-label="Course catalog"
-              className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6"
+              className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7"
             >
               {visibleCourses.map((course) => {
                 const isLive = course.status === "live" && course.href !== null;
@@ -361,7 +448,7 @@ export function DashboardPage({
                 return (
                   <article
                     key={course.id}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-[#292A2E] bg-[#121316] transition-colors hover:border-[#414247] hover:bg-[#17181B]"
+                    className="group flex flex-col overflow-hidden rounded-xl bg-[#121316] transition-colors hover:bg-[#17181B]"
                   >
                     {isLive && course.href ? (
                       <Link
@@ -376,16 +463,20 @@ export function DashboardPage({
                           thumbnailUrl={course.thumbnailUrl}
                           title={course.title}
                         />
-                        <div aria-hidden="true" className="h-px w-full bg-[#2A2F3F]" />
-                        <div className="flex flex-1 flex-col justify-between px-4 pt-3.5 pb-1">
-                          <div>
-                            <h2 className="text-[18px] leading-[1.25] font-semibold tracking-[-0.015em] text-[#F5F1E8] lg:text-[15.5px] xl:text-[18px]">
-                              {course.title}
-                            </h2>
-                            <p className="mt-1 text-[13px] leading-[1.5] text-[#9DA3B2]">
-                              {course.instructor}
-                            </p>
+                        <div className="flex flex-1 flex-col px-4 pt-4 pb-1">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-normal text-[#8E96AB]">
+                            <span className="font-mono text-[#9DA3B2]">{course.code}</span>
+                            <span className="inline-flex items-center gap-1.5 text-[#C6B486]">
+                              <StatusDotIcon live />
+                              <span>{statusLabel}</span>
+                            </span>
                           </div>
+                          <h2 className="mt-1.5 text-[18px] leading-[1.25] font-semibold tracking-[-0.015em] text-[#F5F1E8] lg:text-[15.5px] xl:text-[18px]">
+                            {course.title}
+                          </h2>
+                          <p className="mt-1 text-[13px] leading-[1.5] text-[#9DA3B2]">
+                            {course.instructor}
+                          </p>
                         </div>
                       </Link>
                     ) : (
@@ -402,22 +493,26 @@ export function DashboardPage({
                           thumbnailUrl={course.thumbnailUrl}
                           title={course.title}
                         />
-                        <div aria-hidden="true" className="h-px w-full bg-[#2A2F3F]" />
-                        <div className="flex flex-1 flex-col justify-between px-4 pt-3.5 pb-1">
-                          <div>
-                            <h2 className="text-[18px] leading-[1.25] font-semibold tracking-[-0.015em] text-[#F5F1E8] lg:text-[15.5px] xl:text-[18px]">
-                              {course.title}
-                            </h2>
-                            <p className="mt-1 text-[13px] leading-[1.5] text-[#9DA3B2]">
-                              {course.instructor}
-                            </p>
+                        <div className="flex flex-1 flex-col px-4 pt-4 pb-1">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-normal text-[#8E96AB]">
+                            <span className="font-mono text-[#9DA3B2]">{course.code}</span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <StatusDotIcon live={false} />
+                              <span>{statusLabel}</span>
+                            </span>
                           </div>
+                          <h2 className="mt-1.5 text-[18px] leading-[1.25] font-semibold tracking-[-0.015em] text-[#F5F1E8] lg:text-[15.5px] xl:text-[18px]">
+                            {course.title}
+                          </h2>
+                          <p className="mt-1 text-[13px] leading-[1.5] text-[#9DA3B2]">
+                            {course.instructor}
+                          </p>
                         </div>
                       </button>
                     )}
 
-                    {/* Subtle bottom bar separating course subtitle & save action */}
-                    <div className="flex items-center justify-between gap-2 px-4 pb-2.5">
+                    {/* Bottom row: course subtitle and bookmark toggle */}
+                    <div className="flex items-center justify-between gap-2 px-4 pb-3">
                       <span className="truncate text-[12px] text-[#7D8496]">
                         {course.subtitle}
                       </span>
@@ -476,6 +571,8 @@ export function DashboardPage({
               </div>
             </div>
           )}
+            </>
+          )}
         </main>
       </div>
 
@@ -503,18 +600,29 @@ export function DashboardPage({
               thumbnailUrl={previewCourse.thumbnailUrl}
               title={previewCourse.title}
             />
-            <div aria-hidden="true" className="h-px w-full bg-[#2A2F3F]" />
             <div className="p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-normal text-[#8E96AB]">
+                    <span className="font-mono text-[#9DA3B2]">{previewCourse.code}</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <StatusDotIcon live={false} />
+                      <span>
+                        {previewCourse.isUserCreated ? "Created" : "Coming soon"}
+                      </span>
+                    </span>
+                  </div>
                   <h2
                     id="course-preview-title"
-                    className="text-2xl leading-[1.2] font-semibold tracking-[-0.015em] text-[#F5F1E8]"
+                    className="mt-1.5 text-2xl leading-[1.2] font-semibold tracking-[-0.015em] text-[#F5F1E8]"
                   >
                     {previewCourse.title}
                   </h2>
                   <p className="mt-1 text-sm text-[#9DA3B2]">
-                    {previewCourse.subtitle} · {previewCourse.instructor}
+                    {previewCourse.instructor}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#7D8496]">
+                    {previewCourse.subtitle}
                   </p>
                 </div>
                 <button
@@ -540,11 +648,9 @@ export function DashboardPage({
                 {previewCourse.description}
               </p>
 
-              <ul className="mt-4 grid grid-cols-2 gap-2 text-xs text-[#D1D5DB]">
+              <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[#B8BECB]">
                 {previewCourse.topics.map((topic) => (
-                  <li key={topic} className="rounded-lg bg-[#090A0E] px-3 py-2">
-                    {topic}
-                  </li>
+                  <li key={topic}>{topic}</li>
                 ))}
               </ul>
 

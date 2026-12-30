@@ -15,6 +15,9 @@ describe("route protection policy", () => {
     expect(isProtectedRoute("/courses")).toBe(true);
     expect(isProtectedRoute("/courses/create")).toBe(true);
     expect(isProtectedRoute("/create-course")).toBe(true);
+    expect(isProtectedRoute("/creator")).toBe(true);
+    expect(isProtectedRoute("/creator/studio")).toBe(true);
+    expect(isProtectedRoute("/creator/settings")).toBe(true);
     expect(isProtectedRoute("/practice")).toBe(true);
     expect(isProtectedRoute("/practice/ma261")).toBe(true);
     expect(isProtectedRoute("/onboarding")).toBe(true);
@@ -48,6 +51,12 @@ describe("route protection policy", () => {
     );
     expect(getRouteRedirect("/create-course", "", false)).toBe(
       "/signin?next=%2Fcreate-course",
+    );
+    expect(getRouteRedirect("/creator", "", false)).toBe(
+      "/signin?next=%2Fcreator",
+    );
+    expect(getRouteRedirect("/creator/studio", "?course=c-1", false)).toBe(
+      "/signin?next=%2Fcreator%2Fstudio%3Fcourse%3Dc-1",
     );
     expect(getRouteRedirect("/practice", "", false)).toBe("/signin?next=%2Fpractice");
     expect(
@@ -119,6 +128,9 @@ describe("route protection policy", () => {
     expect(getRouteRedirect("/dashboard", "", true, false)).toBe("/onboarding");
     expect(getRouteRedirect("/courses/create", "", true, false)).toBe(
       "/onboarding?next=%2Fcourses%2Fcreate",
+    );
+    expect(getRouteRedirect("/creator", "", true, false)).toBe(
+      "/onboarding?next=%2Fcreator",
     );
 
     // Explicit /practice deep links redirect to /onboarding while preserving next path.

@@ -13,7 +13,13 @@ export const metadata: Metadata = {
     "Create a new course on AutoMATA with a thumbnail, description, and difficulty level.",
 };
 
-export default async function CreateCourseRoutePage() {
+interface CreateCourseRoutePageProps {
+  searchParams?: Promise<{ from?: string | string[] }>;
+}
+
+export default async function CreateCourseRoutePage({
+  searchParams,
+}: CreateCourseRoutePageProps) {
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     redirect("/signin?next=%2Fcourses%2Fcreate");
@@ -38,5 +44,10 @@ export default async function CreateCourseRoutePage() {
     redirect(buildOnboardingRedirect("/courses/create"));
   }
 
-  return <CreateCoursePage />;
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const rawFrom = resolvedParams?.from;
+  const from = Array.isArray(rawFrom) ? rawFrom[0] : rawFrom;
+  const returnTo = from === "creator" ? "/creator" : "/dashboard";
+
+  return <CreateCoursePage returnTo={returnTo} />;
 }

@@ -32,12 +32,12 @@ export function AnswerPanel({
   };
 
   return (
-    <Card className="space-y-4 p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="text-xs font-medium uppercase tracking-wider text-[#8E96AB]">
-          Your Answer
+    <Card className="space-y-4 border-transparent p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline gap-3">
+        <label className="text-sm font-medium text-[#D5D6D8]">
+          Your answer
         </label>
-        <span className="font-mono text-[11px] text-[#8E96AB]">Ctrl / ⌘ + Enter to submit</span>
+        <span className="text-xs text-[#8E96AB]">Ctrl or ⌘ + Enter to submit</span>
       </div>
 
       <MathInput

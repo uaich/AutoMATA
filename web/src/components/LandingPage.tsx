@@ -96,7 +96,7 @@ export function LandingPage({ problems }: LandingPageProps) {
             </span>
             <span className="mt-1 text-[9px] leading-none font-normal tracking-[0.08em] text-[#9DA3B2] uppercase sm:text-[10px] sm:tracking-[0.16em]">
               <span className="sm:hidden">Purdue MA 261 Calculus</span>
-              <span className="hidden sm:inline">Purdue MA 261 · Symbolic Calculus Practice</span>
+              <span className="hidden sm:inline">Purdue MA 261 Symbolic Calculus</span>
             </span>
           </Link>
 
@@ -150,12 +150,9 @@ export function LandingPage({ problems }: LandingPageProps) {
         <div className="mx-auto max-w-5xl">
           <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] text-[#9DA3B2] uppercase">
-                About Us · Purdue MA 261
-              </p>
               <h2
                 id="about-heading"
-                className="mt-3 text-[2.25rem] leading-[1.12] font-bold tracking-[-0.025em] text-[#F5F1E8] sm:text-[2.75rem] lg:text-[3.25rem]"
+                className="text-[2.25rem] leading-[1.12] font-bold tracking-[-0.025em] text-[#F5F1E8] sm:text-[2.75rem] lg:text-[3.25rem]"
               >
                 Practice Purdue MA 261 with instant symbolic grading.
               </h2>
@@ -175,17 +172,17 @@ export function LandingPage({ problems }: LandingPageProps) {
                   <span aria-hidden="true">→</span>
                 </Link>
                 <span className="text-xs text-[#8E96AB]">
-                  {problems.length} verified problems · MathLive · KaTeX · SymPy
+                  {problems.length} verified problems graded with SymPy
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-16 grid gap-5 md:grid-cols-3">
+          <div className="mt-16 grid gap-6 md:grid-cols-3">
             {CAPABILITIES.map((item) => (
               <article
                 key={item.index}
-                className="flex flex-col justify-between rounded-xl border border-[#292A2E] bg-[#121316] p-6"
+                className="flex flex-col justify-between rounded-xl bg-[#121316] p-6"
               >
                 <div>
                   <span className="font-mono text-xs text-[#9DA3B2]">{item.index}</span>
@@ -196,7 +193,7 @@ export function LandingPage({ problems }: LandingPageProps) {
                     {item.detail}
                   </p>
                 </div>
-                <div className="mt-6 rounded-lg bg-[#090A0E] px-3.5 py-2.5 font-mono text-xs text-[#D8DBE0]">
+                <div className="mt-6 font-mono text-xs text-[#D8DBE0]">
                   {item.sample}
                 </div>
               </article>
@@ -212,12 +209,9 @@ export function LandingPage({ problems }: LandingPageProps) {
         className="bg-[#090A0E] px-6 pt-10 pb-24 sm:px-10 sm:pt-12 sm:pb-28 lg:px-16 lg:pt-14 lg:pb-36"
       >
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-medium tracking-[0.18em] text-[#9DA3B2] uppercase">
-            Frequently Asked Questions
-          </p>
           <h2
             id="faq-heading"
-            className="mt-3 text-[2.25rem] leading-[1.12] font-bold tracking-[-0.025em] text-[#F5F1E8] sm:text-[2.75rem] lg:text-[3.25rem]"
+            className="text-[2.25rem] leading-[1.12] font-bold tracking-[-0.025em] text-[#F5F1E8] sm:text-[2.75rem] lg:text-[3.25rem]"
           >
             Questions about symbolic grading and notation.
           </h2>
@@ -261,12 +255,9 @@ export function LandingPage({ problems }: LandingPageProps) {
 
       <footer className="bg-[#090A0E] px-6 py-8 sm:px-10 sm:py-10 lg:px-16">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 text-xs text-[#8E96AB]">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <span className="text-sm font-bold tracking-[0.18em] text-[#F5F1E8] uppercase">
               AUTOMATA
-            </span>
-            <span aria-hidden="true" className="text-[#3A3F52]">
-              ·
             </span>
             <span>Purdue MA 261 Symbolic Practice</span>
           </div>
